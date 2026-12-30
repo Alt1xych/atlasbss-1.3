@@ -24,7 +24,32 @@ const function HorizontalDistanceSquared(from: Vector3, to: Vector3): number
 end
 
 const function Stopped(humanoid: Humanoid): boolean
-	return humanoid.Health == 0 or Context.Cancelled == true
+	return humanoid.Health == 0 or Context.Cancelled == true or StateConfig.stop_everything == true
+end
+
+const function get_target_walkspeed(): number
+	const min_ws = StateConfig.min_walkspeed or 50
+	const max_ws = StateConfig.max_walkspeed or 90
+
+	if not StateConfig.smart_walkspeed then
+		return min_ws
+	end
+
+	if StateConfig.max_speed_outside and not State.Field then
+		return max_ws
+	end
+
+	if Context.Priority and Context.Priority >= 10 then
+		return max_ws
+	end
+
+	return math.clamp(max_ws, min_ws, max_ws)
+end
+
+const function apply_walkspeed(humanoid: Humanoid)
+	if StateConfig.enable_walkspeed then
+		humanoid.WalkSpeed = get_target_walkspeed()
+	end
 end
 
 const function Jump()
@@ -73,7 +98,8 @@ const function TweenTo(humanoid: Humanoid, root: BasePart, target: Vector3, radi
 			break
 		end
 
-		const speed = StateConfig.tween_speed or 85
+		const raw_tween = StateConfig.tween_speed or 12
+		const speed = raw_tween * 10
 		bv.Velocity = diff.Unit * speed
 		Heartbeat:Wait()
 	end
@@ -87,9 +113,7 @@ const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3
 	const x, z = target.X, target.Z
 
 	while not Stopped(humanoid) do
-		if StateConfig.custom_speed then
-			humanoid.WalkSpeed = StateConfig.move_speed or 65
-		end
+		apply_walkspeed(humanoid)
 
 		const pos = root.Position
 		const dx, dz = x - pos.X, z - pos.Z
@@ -105,7 +129,6 @@ const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3
 	return false
 end
 
--- At a low frame rate 0.1 seconds is one or two frames, too few to call the character stuck.
 const STUCK_FRAMES = 6
 
 const function WalkTo(
@@ -118,7 +141,7 @@ const function WalkTo(
 	route_start_y: number?,
 	farm_path: boolean?
 ): boolean
-	if StateConfig.tween_move then
+	if StateConfig.movement_mode == "Tween" then
 		return TweenTo(humanoid, root, target, radius, farm_path)
 	end
 
@@ -130,9 +153,7 @@ const function WalkTo(
 	local pos = last
 
 	while not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
-		if StateConfig.custom_speed then
-			humanoid.WalkSpeed = StateConfig.move_speed or 65
-		end
+		apply_walkspeed(humanoid)
 
 		const dx, dz = x - pos.X, z - pos.Z
 		const dy = if spatial then y - pos.Y else 0
@@ -173,8 +194,6 @@ const function WalkTo(
 	return false
 end
 
--- At low fps, walking into a ladder doesn't start a climb unless the character is in the air,
--- so a blocked step that goes up is retried with a jump.
 const function WalkRoute(
 	humanoid: Humanoid,
 	root: BasePart,
@@ -182,7 +201,7 @@ const function WalkRoute(
 	next_target: Vector3?,
 	route_start_y: number
 ): boolean
-	if StateConfig.tween_move then
+	if StateConfig.movement_mode == "Tween" then
 		return TweenTo(humanoid, root, target, 4, false)
 	end
 
