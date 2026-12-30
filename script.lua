@@ -2149,25 +2149,50 @@ const n, o = m.X - l.X, m.Z - l.Z
 end
 
 const function l(m)
-return m.Health == 0 or d.Cancelled == true
+return m.Health == 0 or d.Cancelled == true or e.stop_everything == true
 end
 
 const function m()
-	const n= {}
-	for o, p in getconnections(g.JumpRequest) do
-		table.insert(n, p)
-		p:Disable()
+const n = e.min_walkspeed or 50
+	const o = e.max_walkspeed or 90
+
+if not e.smart_walkspeed then
+		return n
+	end
+
+if e.max_speed_outside and not c.Field then
+		return o
+	end
+
+if d.Priority and d.Priority >= 10 then
+		return o
+	end
+
+return math.clamp(o, n, o)
+end
+
+const function n(o)
+	if e.enable_walkspeed then
+		o.WalkSpeed = m()
+	end
+end
+
+const function o()
+	const p= {}
+	for q, r in getconnections(g.JumpRequest) do
+		table.insert(p, r)
+		r:Disable()
 	end
 
 c.Humanoid.Jump = true
-	for o, p in n do p:Enable() end
+	for q, r in p do r:Enable() end
 end
 
-const function n(o, p)
-const q = os.clock() + 4
+const function p(q, r)
+const s = os.clock() + 4
 
-while not l(p) and os.clock() < q do
-		if not j(o, p) then
+while not l(r) and os.clock() < s do
+		if not j(q, r) then
 			return true
 		end
 
@@ -2177,164 +2202,161 @@ h:Wait()
 return false
 end
 
-const function o(p, q, r, s, t)
-const u = s * s
-	const v = Instance.new"BodyVelocity"
-v.Name = "AtlasTween"
-	v.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-	v.Velocity = Vector3.zero
-	v.Parent = q
+const function q(r, s, t, u, v)
+const w = u * u
+	const x = Instance.new"BodyVelocity"
+x.Name = "AtlasTween"
+	x.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+	x.Velocity = Vector3.zero
+	x.Parent = s
 
-local w = false
+local y = false
 
-while not l(p) and not (t and d.Cancelled2) do
-		const x = q.Position
-		const y = r - x
-		const z = y.X * y.X + y.Y * y.Y + y.Z * y.Z
+while not l(r) and not (v and d.Cancelled2) do
+		const z = s.Position
+		const A = t - z
+		const B = A.X * A.X + A.Y * A.Y + A.Z * A.Z
 
-if z <= u then
-			w = true
+if B <= w then
+			y = true
 			break
 		end
 
-const A = e.tween_speed or 85
-		v.Velocity = y.Unit * A
+const C = e.tween_speed or 12
+		const D = C * 10
+		x.Velocity = A.Unit * D
 		h:Wait()
 	end
 
-v:Destroy()
-	q.AssemblyLinearVelocity = Vector3.zero
-	return w
+x:Destroy()
+	s.AssemblyLinearVelocity = Vector3.zero
+	return y
 end
 
-const function p(q, r, s, t)
-const u, v = s.X, s.Z
+const function r(s, t, u, v)
+const w, x = u.X, u.Z
 
-while not l(q) do
-		if e.custom_speed then
-			q.WalkSpeed = e.move_speed or 65
-		end
+while not l(s) do
+		n(s)
 
-const w = r.Position
-		const x, y = u - w.X, v - w.Z
+const y = t.Position
+		const z, A = w - y.X, x - y.Z
 
-if x * x + y * y < 16 or t <= 0 then
+if z * z + A * A < 16 or v <= 0 then
 			return true
 		end
 
-q:Move(Vector3.new(x, 0, y).Unit, false)
-		t -= i:Wait()
+s:Move(Vector3.new(z, 0, A).Unit, false)
+		v -= i:Wait()
 	end
 
 return false
 end
 
-const q = 6
+const s = 6
 
-const function r(
-	s,
-	t,
+const function t(
 	u,
+	v,
+	w,
+	x,
+	y,
+	z,
+	A,
+	B
+)
+if e.movement_mode == "Tween" then
+		return q(u, v, w, x, B)
+	end
+
+const C = x * x
+	const D = not A and not B
+	const E, F, G = w.X, w.Y, w.Z
+	local H, I, J = 0, 0, 0
+	local K = v.Position
+	local L = K
+
+while not l(u) and not (B and d.Cancelled2) do
+		n(u)
+
+const M, N = E - L.X, G - L.Z
+		const O = if y then F - L.Y else 0
+		const P = M * M + N * N
+
+if P + O * O < C then
+			return true
+		end
+
+if z and A and A > L.Y + 2 then
+			if P > k(L, z) then
+				return true
+			end
+		end
+
+if (D and H >= 6) or (I > 0.1 and J >= s) or P == 0 then
+			break
+		end
+
+u:Move(Vector3.new(M, 0, N).Unit, false)
+		const Q = i:Wait()
+		H += Q
+
+L = v.Position
+		if H > 0.2 and (L - K).Magnitude < 0.1 then
+			I += Q
+			J += 1
+
+if not D and I > 0.1 and J >= s then
+				break
+			end
+		else
+			K = L
+			I, J = 0, 0
+		end
+	end
+
+return false
+end
+
+const function u(
 	v,
 	w,
 	x,
 	y,
 	z
 )
-if e.tween_move then
-		return o(s, t, u, v, z)
+if e.movement_mode == "Tween" then
+		return q(v, w, x, 4, false)
 	end
 
-const A = v * v
-	const B = not y and not z
-	const C, D, E = u.X, u.Y, u.Z
-	local F, G, H = 0, 0, 0
-	local I = t.Position
-	local J = I
+local A = t(v, w, x, 4, false, y, z)
+	local B = 0
 
-while not l(s) and not (z and d.Cancelled2) do
-		if e.custom_speed then
-			s.WalkSpeed = e.move_speed or 65
-		end
-
-const K, L = C - J.X, E - J.Z
-		const M = if w then D - J.Y else 0
-		const N = K * K + L * L
-
-if N + M * M < A then
-			return true
-		end
-
-if x and y and y > J.Y + 2 then
-			if N > k(J, x) then
-				return true
-			end
-		end
-
-if (B and F >= 6) or (G > 0.1 and H >= q) or N == 0 then
+for C = 1, 12 do
+		const D = w.Position.Y
+		if A or B >= 3 or l(v) or x.Y < D + 3 then
 			break
 		end
 
-s:Move(Vector3.new(K, 0, L).Unit, false)
-		const O = i:Wait()
-		F += O
-
-J = t.Position
-		if F > 0.2 and (J - I).Magnitude < 0.1 then
-			G += O
-			H += 1
-
-if not B and G > 0.1 and H >= q then
-				break
-			end
-		else
-			I = J
-			G, H = 0, 0
-		end
+o()
+		A = t(v, w, x, 4, false, y, z)
+		B = if w.Position.Y > D + 1 then 0 else B + 1
 	end
 
-return false
-end
-
-const function s(
-	t,
-	u,
-	v,
-	w,
-	x
-)
-if e.tween_move then
-		return o(t, u, v, 4, false)
-	end
-
-local y = r(t, u, v, 4, false, w, x)
-	local z = 0
-
-for A = 1, 12 do
-		const B = u.Position.Y
-		if y or z >= 3 or l(t) or v.Y < B + 3 then
-			break
-		end
-
-m()
-		y = r(t, u, v, 4, false, w, x)
-		z = if u.Position.Y > B + 1 then 0 else z + 1
-	end
-
-return y
+return A
 end
 
 return {
 	InAir = j,
 	HorizontalDistanceSquared = k,
 	Stopped = l,
-	Jump = m,
-	WaitUntilLanded = n,
+	Jump = o,
+	WaitUntilLanded = p,
 
-TweenTo = o,
-	MoveTowardFor = p,
-	WalkTo = r,
-	WalkRoute = s,
+TweenTo = q,
+	MoveTowardFor = r,
+	WalkTo = t,
+	WalkRoute = u,
 }
 end a.E=function()local c=a.cache.E if not c then c={c=b()}a.cache.E=c end return c.c end end do local function b()
 const c = a.f()
@@ -9008,8 +9030,8 @@ return ab.Tab("Home", "rbxassetid://10723415903", {
 		ab.Label("Session Honey: 0?", "session_honey"),
 		ab.Label("Honey Per Hour: 0?", "honey_per_hour"),
 		ab.Label("Honey Last Hour: 0?", "honey_last_hour"),
+		ab.Switch("Stop Everything", "stop_everything", false),
 		ab.Button("Reset stats", "reset_stats"),
-		ab.Button("Stop Everything", "stop_everything"),
 	}, { Enabled = true }),
 
 ab.Folder("Credits", {
@@ -9019,7 +9041,6 @@ ab.Folder("Credits", {
 		ab.Button("Copy Discord", "discord_copy"),
 	}, { Right = true, Enabled = true }),
 })
-
 end a.a_=function()local ab=a.cache.a_ if not ab then ab={c=aa()}a.cache.a_=ab end return ab.c end end do local function aa()const ab = a.aF()
 const ac = a.j()
 const ad = a.d()
@@ -10150,13 +10171,21 @@ const ac = a.ad()
 
 return ab.Tab("Settings", ac.SettingsIcon, {
 	ab.Folder("Movement", {
+		ab.Dropdown("Movement", "movement_mode", { "Walk", "Tween" }, "Tween"),
+		ab.Switch("Enable Walk Speed", "enable_walkspeed", true),
+		ab.Switch("Smart Walk Speed", "smart_walkspeed", true),
+		ab.Switch("Max Speed Outside Of Field", "max_speed_outside", false, { Indent = true }),
+		ab.Switch("Combo Coconuts", "speed_combo_coconuts", true, { Indent = true }),
+		ab.Switch("Coconuts", "speed_coconuts", true, { Indent = true }),
+		ab.Switch("Showers", "speed_showers", true, { Indent = true }),
+		ab.Slider("Minimum Walk Speed", "min_walkspeed", 16, 120, 50),
+		ab.Slider("Maximum Walk Speed", "max_walkspeed", 16, 150, 90),
+		ab.Slider("Tween Speed", "tween_speed", 1, 30, 12),
+		ab.Label"Speeds above 70 and 8 are not recommended",
+		ab.Label"If your character is sliding change it",
 		ab.Switch("Use Red Cannon", "cannon", false),
 		ab.Switch("Use Jump Shortcuts", "jump_shortcuts", false),
 		ab.Switch("Use Glider", "glider", false),
-		ab.Switch("Override Move Speed", "custom_speed", false),
-		ab.Slider("Move Speed", "move_speed", 16, 100, 65, { Indent = true, ShowIf = { Id = "custom_speed" } }),
-		ab.Switch("Tween Movement", "tween_move", false),
-		ab.Slider("Tween Speed", "tween_speed", 30, 150, 85, { Indent = true, ShowIf = { Id = "tween_move" } }),
 	}, { Enabled = true }),
 
 ab.Folder("Settings", {
@@ -10296,7 +10325,7 @@ a.bc(),
 nil,
 }
 end a.bd=function()local ab=a.cache.bd if not ab then ab={c=aa()}a.cache.bd=ab end return ab.c end end do local function aa()
-return "Atlas #StickBug"end a.be=function()local ab=a.cache.be if not ab then ab={c=aa()}a.cache.be=ab end return ab.c end end do local function aa()
+return "Atlas v1.3"end a.be=function()local ab=a.cache.be if not ab then ab={c=aa()}a.cache.be=ab end return ab.c end end do local function aa()
 const ab = a.ad()
 
 const ac = Color3.fromRGB(44, 47, 61)
@@ -51280,22 +51309,28 @@ const n = 129600
 local o = 0
 local p
 
-const function q()
-	af.Set("autofarm", false)
-	af.Set("stickbug", false)
-	ae.Cancelled = true
-	ae.Cancelled2 = true
+const function q(r)
+	if r == true then
+		ad.Active = false
+		ae.Cancelled = true
+		ae.Cancelled2 = true
 
-for r, s in { "StickBugHover", "AtlasTween" } do
-		const t = ad.Root:FindFirstChild(s)
-		if t then
-			t:Destroy()
+for s, t in { "StickBugHover", "AtlasTween" } do
+			const u = ad.Root:FindFirstChild(t)
+			if u then
+				u:Destroy()
+			end
 		end
-	end
 
 ad.Root.AssemblyLinearVelocity = Vector3.zero
-	if ad.Notify then
-		ad.Notify("Stopped", "All active tasks and movement stopped.", { Type = "info" })
+		if ad.Notify then
+			ad.Notify("Stop Everything", "All tasks and movement paused.", { Type = "info" })
+		end
+	else
+		ad.Active = true
+		if ad.Notify then
+			ad.Notify("Resumed", "Tasks resumed.", { Type = "info" })
+		end
 	end
 end
 
@@ -51351,7 +51386,7 @@ return w
 end
 
 const function u()
-if not ag.stickbug_summon and not ag.stickbug_tickets then
+if ag.stop_everything or (not ag.stickbug_summon and not ag.stickbug_tickets) then
 		return false
 	end
 
@@ -51441,7 +51476,7 @@ const y= {
 const z = table.clone(ae)
 	const A = os.clock() + 2.5
 
-while not ae.Cancelled and ad.Active and ag.autofarm and os.clock() < A do
+while not ae.Cancelled and not ag.stop_everything and ad.Active and ag.autofarm and os.clock() < A do
 		aj(y)
 		h:Wait()
 	end
@@ -51470,7 +51505,7 @@ A.Name = "StickBugHover"
 
 local A = 0
 
-while ad.Active and ag.autofarm and ag.stickbug and not x.Cancelled do
+while ad.Active and not ag.stop_everything and ag.autofarm and ag.stickbug and not x.Cancelled do
 		if ad.Humanoid.Health <= 0 then
 			break
 		end
@@ -51511,7 +51546,7 @@ if ag.stickbug_tokens and (os.clock() - A > 8) then
 				continue
 			end
 
-const G = ag.tween_speed or 95
+const G = (ag.tween_speed or 12) * 10
 			const H = D + Vector3.new(0, j, 0)
 			const I = H - ad.Root.Position
 			const J = I.Magnitude
@@ -51548,7 +51583,11 @@ p = nil
 end
 
 ac.Add("stickbug", function(x)
-	u()
+	if ag.stop_everything then
+		return true
+	end
+
+u()
 
 if ag.stickbug and s() then
 		return w(x)

@@ -1,1 +1,1 @@
-return "Atlas #StickBug"
+return "Atlas v1.3"
