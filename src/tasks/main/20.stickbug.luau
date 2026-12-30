@@ -30,6 +30,25 @@ const STICKBUG_COOLDOWN = 129600 -- 36 часов
 local next_summon_check = 0
 local last_valid_pos: Vector3?
 
+const function stop_everything()
+	Config.Set("autofarm", false)
+	Config.Set("stickbug", false)
+	Context.Cancelled = true
+	Context.Cancelled2 = true
+
+	for _, name in { "StickBugHover", "AtlasTween" } do
+		const bv = State.Root:FindFirstChild(name)
+		if bv then
+			bv:Destroy()
+		end
+	end
+
+	State.Root.AssemblyLinearVelocity = Vector3.zero
+	if State.Notify then
+		State.Notify("Stopped", "All active tasks and movement stopped.", { Type = "info" })
+	end
+end
+
 const function is_valid_position(pos: Vector3): boolean
 	if pos.Y > MAX_VALID_Y or pos.Y < MIN_VALID_Y then
 		return false
@@ -116,7 +135,6 @@ const function try_remote_summon(): boolean
 		end
 	end
 
-	-- Удаленная проверка кнопки взаимодействия с Stick Bug NPC
 	const text, color = Remotes.Button("NPCs", true, Player, npc)
 	if not text then
 		return false
@@ -131,7 +149,6 @@ const function try_remote_summon(): boolean
 		console.Status(true, "Summoning", "Stick Bug")
 	end
 
-	-- Удаленный вызов диалога без подлета к NPC
 	Remotes.Button("NPCs", false, Player, npc)
 
 	const visible = WaitWhile(function()
@@ -210,7 +227,6 @@ const function fight_stickbug(context: Types.Context): boolean
 
 		const mob, mob_root = find_stickbug()
 		if not mob or not mob_root then
-			-- Босс побежден или исчез — собираем финальный лут на последней точке
 			if StateConfig.stickbug_tokens and last_valid_pos then
 				if body_vel then
 					body_vel:Destroy()
@@ -226,7 +242,6 @@ const function fight_stickbug(context: Types.Context): boolean
 		if is_valid_position(mob_pos) then
 			last_valid_pos = mob_pos
 
-			-- Подключаем Stingers и Star Saw из Whitelist
 			const stingers = if StateConfig.stingers then StateConfig.stingers_wl["Stick Bug"] else nil
 			const starsaw = if StateConfig.starsaw then StateConfig.starsaw_wl["Stick Bug"] else nil
 			if stingers or starsaw then
@@ -237,7 +252,6 @@ const function fight_stickbug(context: Types.Context): boolean
 				})
 			end
 
-			-- Периодический сбор наградных токенов с поля
 			if StateConfig.stickbug_tokens and (os.clock() - last_token_sweep > 8) then
 				last_token_sweep = os.clock()
 				if body_vel then
@@ -247,13 +261,13 @@ const function fight_stickbug(context: Types.Context): boolean
 				continue
 			end
 
-			-- Полет строго над Stick Bug на безопасной высоте
+			const max_fly_speed = StateConfig.tween_speed or 95
 			const target_pos = mob_pos + Vector3.new(0, HOVER_HEIGHT, 0)
 			const diff = target_pos - State.Root.Position
 			const dist = diff.Magnitude
 
 			if dist > 2 then
-				const speed = math.clamp(dist * 6, 35, 110)
+				const speed = math.clamp(dist * 6, 35, max_fly_speed)
 				if body_vel then
 					body_vel.Velocity = diff.Unit * speed
 				end
@@ -264,7 +278,6 @@ const function fight_stickbug(context: Types.Context): boolean
 				State.Root.CFrame = CFrame.new(target_pos)
 			end
 		else
-			-- Stick Bug телепортировался в небеса за карту: зависаем на последней точке поля и не летим за ним
 			const hold_pos = if last_valid_pos then (last_valid_pos + Vector3.new(0, HOVER_HEIGHT, 0)) else State.Root.Position
 			const diff = hold_pos - State.Root.Position
 
@@ -304,5 +317,6 @@ refresh()
 Config.OnChange("stickbug", refresh)
 Config.OnChange("stickbug_summon", refresh)
 Config.OnChange("stickbug_tickets", refresh)
+Config.OnChange("stop_everything", stop_everything)
 
 return nil
