@@ -25,27 +25,33 @@ const HOVER_HEIGHT = 18
 const MAX_VALID_Y = 280
 const MIN_VALID_Y = -40
 const TICKET_COST = 50
-const STICKBUG_COOLDOWN = 129600 -- 36 часов
+const STICKBUG_COOLDOWN = 129600
 
 local next_summon_check = 0
 local last_valid_pos: Vector3?
 
-const function stop_everything()
-	Config.Set("autofarm", false)
-	Config.Set("stickbug", false)
-	Context.Cancelled = true
-	Context.Cancelled2 = true
+const function handle_stop_everything(value: Types.ConfigValue?)
+	if value == true then
+		State.Active = false
+		Context.Cancelled = true
+		Context.Cancelled2 = true
 
-	for _, name in { "StickBugHover", "AtlasTween" } do
-		const bv = State.Root:FindFirstChild(name)
-		if bv then
-			bv:Destroy()
+		for _, name in { "StickBugHover", "AtlasTween" } do
+			const bv = State.Root:FindFirstChild(name)
+			if bv then
+				bv:Destroy()
+			end
 		end
-	end
 
-	State.Root.AssemblyLinearVelocity = Vector3.zero
-	if State.Notify then
-		State.Notify("Stopped", "All active tasks and movement stopped.", { Type = "info" })
+		State.Root.AssemblyLinearVelocity = Vector3.zero
+		if State.Notify then
+			State.Notify("Stop Everything", "All tasks and movement paused.", { Type = "info" })
+		end
+	else
+		State.Active = true
+		if State.Notify then
+			State.Notify("Resumed", "Tasks resumed.", { Type = "info" })
+		end
 	end
 end
 
@@ -101,7 +107,7 @@ const function detect_field_at(pos: Vector3): string?
 end
 
 const function try_remote_summon(): boolean
-	if not StateConfig.stickbug_summon and not StateConfig.stickbug_tickets then
+	if StateConfig.stop_everything or (not StateConfig.stickbug_summon and not StateConfig.stickbug_tickets) then
 		return false
 	end
 
@@ -191,7 +197,7 @@ const function collect_stickbug_tokens(center_pos: Vector3)
 	const old = table.clone(Context)
 	const end_time = os.clock() + 2.5
 
-	while not Context.Cancelled and State.Active and StateConfig.autofarm and os.clock() < end_time do
+	while not Context.Cancelled and not StateConfig.stop_everything and State.Active and StateConfig.autofarm and os.clock() < end_time do
 		Farm(options)
 		Heartbeat:Wait()
 	end
@@ -220,7 +226,7 @@ const function fight_stickbug(context: Types.Context): boolean
 
 	local last_token_sweep = 0
 
-	while State.Active and StateConfig.autofarm and StateConfig.stickbug and not context.Cancelled do
+	while State.Active and not StateConfig.stop_everything and StateConfig.autofarm and StateConfig.stickbug and not context.Cancelled do
 		if State.Humanoid.Health <= 0 then
 			break
 		end
@@ -261,7 +267,7 @@ const function fight_stickbug(context: Types.Context): boolean
 				continue
 			end
 
-			const max_fly_speed = StateConfig.tween_speed or 95
+			const max_fly_speed = (StateConfig.tween_speed or 12) * 10
 			const target_pos = mob_pos + Vector3.new(0, HOVER_HEIGHT, 0)
 			const diff = target_pos - State.Root.Position
 			const dist = diff.Magnitude
@@ -298,6 +304,10 @@ const function fight_stickbug(context: Types.Context): boolean
 end
 
 Manager.Add("stickbug", function(context)
+	if StateConfig.stop_everything then
+		return true
+	end
+
 	try_remote_summon()
 
 	if StateConfig.stickbug and find_stickbug() then
@@ -317,6 +327,6 @@ refresh()
 Config.OnChange("stickbug", refresh)
 Config.OnChange("stickbug_summon", refresh)
 Config.OnChange("stickbug_tickets", refresh)
-Config.OnChange("stop_everything", stop_everything)
+Config.OnChange("stop_everything", handle_stop_everything)
 
 return nil
