@@ -6,6 +6,10 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Use Red Cannon", "cannon", false),
 		UI.Switch("Use Jump Shortcuts", "jump_shortcuts", false),
 		UI.Switch("Use Glider", "glider", false),
+		UI.Switch("Override Move Speed", "custom_speed", false),
+		UI.Slider("Move Speed", "move_speed", 16, 100, 65, { Indent = true, ShowIf = { Id = "custom_speed" } }),
+		UI.Switch("Tween Movement", "tween_move", false),
+		UI.Slider("Tween Speed", "tween_speed", 30, 150, 85, { Indent = true, ShowIf = { Id = "tween_move" } }),
 	}, { Enabled = true }),
 
 	UI.Folder("Settings", {
