@@ -3,13 +3,21 @@ const Utils = require("@s/library/utils")
 
 return UI.Tab("Settings", Utils.SettingsIcon, {
 	UI.Folder("Movement", {
+		UI.Dropdown("Movement", "movement_mode", { "Walk", "Tween" }, "Tween"),
+		UI.Switch("Enable Walk Speed", "enable_walkspeed", true),
+		UI.Switch("Smart Walk Speed", "smart_walkspeed", true),
+		UI.Switch("Max Speed Outside Of Field", "max_speed_outside", false, { Indent = true }),
+		UI.Switch("Combo Coconuts", "speed_combo_coconuts", true, { Indent = true }),
+		UI.Switch("Coconuts", "speed_coconuts", true, { Indent = true }),
+		UI.Switch("Showers", "speed_showers", true, { Indent = true }),
+		UI.Slider("Minimum Walk Speed", "min_walkspeed", 16, 120, 50),
+		UI.Slider("Maximum Walk Speed", "max_walkspeed", 16, 150, 90),
+		UI.Slider("Tween Speed", "tween_speed", 1, 30, 12),
+		UI.Label("Speeds above 70 and 8 are not recommended"),
+		UI.Label("If your character is sliding change it"),
 		UI.Switch("Use Red Cannon", "cannon", false),
 		UI.Switch("Use Jump Shortcuts", "jump_shortcuts", false),
 		UI.Switch("Use Glider", "glider", false),
-		UI.Switch("Override Move Speed", "custom_speed", false),
-		UI.Slider("Move Speed", "move_speed", 16, 100, 65, { Indent = true, ShowIf = { Id = "custom_speed" } }),
-		UI.Switch("Tween Movement", "tween_move", false),
-		UI.Slider("Tween Speed", "tween_speed", 30, 150, 85, { Indent = true, ShowIf = { Id = "tween_move" } }),
 	}, { Enabled = true }),
 
 	UI.Folder("Settings", {
