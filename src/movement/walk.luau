@@ -31,7 +31,7 @@ end
 
 const function get_target_walkspeed(): number
 	const min_ws = StateConfig.min_walkspeed or 50
-	const max_ws = StateConfig.max_walkspeed or 90
+	const max_ws = StateConfig.max_walkspeed or 70
 
 	if not StateConfig.smart_walkspeed then
 		return min_ws
@@ -80,18 +80,34 @@ const function WaitUntilLanded(character: Model, humanoid: Humanoid): boolean
 	return false
 end
 
-const function fly_segment(humanoid: Humanoid, root: BasePart, dest: Vector3, speed: number, farm_path: boolean?): boolean
-	const dist = (dest - root.Position).Magnitude
-	if dist <= 1.5 then
-		root.CFrame = CFrame.new(dest)
+const function TweenTo(humanoid: Humanoid, root: BasePart, target: Vector3, radius: number, farm_path: boolean?): boolean
+	const character = State.Character
+	const dist = (target - root.Position).Magnitude
+
+	if dist <= math.max(radius, 3) then
 		return true
 	end
 
-	const duration = math.max(dist / speed, 0.03)
+	const raw_tween = StateConfig.tween_speed or 8
+	const speed = raw_tween * 8
+	const duration = math.max(dist / speed, 0.05)
+
+	humanoid.PlatformStand = true
+
+	const noclip_conn = Stepped:Connect(function()
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.AssemblyAngularVelocity = Vector3.zero
+		for _, part in character:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.CanCollide = false
+			end
+		end
+	end)
+
 	const tween = TweenService:Create(
 		root,
 		TweenInfo.new(duration, Enum.EasingStyle.Linear),
-		{ CFrame = CFrame.new(dest) }
+		{ CFrame = CFrame.new(target) }
 	)
 
 	local done = false
@@ -102,7 +118,6 @@ const function fly_segment(humanoid: Humanoid, root: BasePart, dest: Vector3, sp
 	tween:Play()
 
 	while not done and not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
-		root.AssemblyLinearVelocity = Vector3.zero
 		Heartbeat:Wait()
 	end
 
@@ -111,54 +126,8 @@ const function fly_segment(humanoid: Humanoid, root: BasePart, dest: Vector3, sp
 	end
 
 	conn:Disconnect()
-	return done
-end
-
-const function TweenTo(humanoid: Humanoid, root: BasePart, target: Vector3, radius: number, farm_path: boolean?): boolean
-	const character = State.Character
-	const start_pos = root.Position
-	const dist = (target - start_pos).Magnitude
-
-	if dist <= radius then
-		return true
-	end
-
-	const raw_tween = StateConfig.tween_speed or 8
-	const speed = raw_tween * 12
-
-	const bv = Instance.new("BodyVelocity")
-	bv.Name = "AtlasTweenHold"
-	bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-	bv.Velocity = Vector3.zero
-	bv.Parent = root
-
-	const noclip_conn = Stepped:Connect(function()
-		for _, part in character:GetDescendants() do
-			if part:IsA("BasePart") then
-				part.CanCollide = false
-			end
-		end
-	end)
-
-	local reached = false
-
-	if dist > 45 then
-		-- 3-этапный облет: 1) подъем выше препятствий -> 2) полет по горизонтали -> 3) спуск в цель
-		const cruise_y = math.max(start_pos.Y, target.Y) + 35
-		const p1 = Vector3.new(start_pos.X, cruise_y, start_pos.Z)
-		const p2 = Vector3.new(target.X, cruise_y, target.Z)
-
-		if fly_segment(humanoid, root, p1, speed, farm_path) then
-			if fly_segment(humanoid, root, p2, speed, farm_path) then
-				reached = fly_segment(humanoid, root, target, speed, farm_path)
-			end
-		end
-	else
-		reached = fly_segment(humanoid, root, target, speed, farm_path)
-	end
-
 	noclip_conn:Disconnect()
-	bv:Destroy()
+	humanoid.PlatformStand = false
 	root.AssemblyLinearVelocity = Vector3.zero
 
 	for _, part in character:GetDescendants() do
@@ -167,7 +136,7 @@ const function TweenTo(humanoid: Humanoid, root: BasePart, target: Vector3, radi
 		end
 	end
 
-	return reached
+	return done
 end
 
 const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3, duration: number): boolean
@@ -202,11 +171,8 @@ const function WalkTo(
 	route_start_y: number?,
 	farm_path: boolean?
 ): boolean
-	const dist = (target - root.Position).Magnitude
-	const height_diff = math.abs(target.Y - root.Position.Y)
-
-	if StateConfig.movement_mode == "Tween" and not farm_path and (dist > 55 or height_diff > 10) then
-		return TweenTo(humanoid, root, target, radius, farm_path)
+	if StateConfig.movement_mode == "Tween" and not farm_path then
+		return TweenTo(humanoid, root, target, radius, false)
 	end
 
 	const limit = radius * radius
