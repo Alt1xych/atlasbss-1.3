@@ -2134,67 +2134,73 @@ const i = f.RunService.Heartbeat
 const j = f.RunService.PreRender
 const k = f.RunService.Stepped
 
-const function l(m, n)
-if n.Jump then
-		return true
-	end
-
-const o = n:GetState()
-	return o == Enum.HumanoidStateType.Freefall
-		or o == Enum.HumanoidStateType.Landed
-		or m:FindFirstChild"Glider"~= nil
+const function l(m)
+	m:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+	m:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
 end
 
 const function m(n, o)
-const p, q = o.X - n.X, o.Z - n.Z
-	return p * p + q * q
+if o.Jump then
+		return true
+	end
+
+const p = o:GetState()
+	return p == Enum.HumanoidStateType.Freefall
+		or p == Enum.HumanoidStateType.Landed
+		or n:FindFirstChild"Glider"~= nil
 end
 
-const function n(o)
-return o.Health == 0 or d.Cancelled == true or e.stop_everything == true
+const function n(o, p)
+const q, r = p.X - o.X, p.Z - o.Z
+	return q * q + r * r
 end
 
-const function o()
-const p = e.min_walkspeed or 50
-	const q = e.max_walkspeed or 70
+const function o(p)
+return p.Health == 0 or d.Cancelled == true or e.stop_everything == true
+end
+
+const function p()
+const q = e.min_walkspeed or 50
+	const r = e.max_walkspeed or 70
 
 if not e.smart_walkspeed then
-		return p
+		return q
 	end
 
 if e.max_speed_outside and not c.Field then
-		return q
+		return r
 	end
 
 if d.Priority and d.Priority >= 10 then
-		return q
+		return r
 	end
 
-return math.clamp(q, p, q)
+return math.clamp(r, q, r)
 end
 
-const function p(q)
+const function q(r)
+	l(r)
 	if e.enable_walkspeed then
-		q.WalkSpeed = o()
+		r.WalkSpeed = p()
 	end
 end
 
-const function q()
-	const r= {}
-	for s, t in getconnections(g.JumpRequest) do
-		table.insert(r, t)
-		t:Disable()
+const function r()
+	const s= {}
+	for t, u in getconnections(g.JumpRequest) do
+		table.insert(s, u)
+		u:Disable()
 	end
 
 c.Humanoid.Jump = true
-	for s, t in r do t:Enable() end
+	for t, u in s do u:Enable() end
 end
 
-const function r(s, t)
-const u = os.clock() + 4
+const function s(t, u)
+const v = os.clock() + 4
 
-while not n(t) and os.clock() < u do
-		if not l(s, t) then
+while not o(u) and os.clock() < v do
+		if not m(t, u) then
 			return true
 		end
 
@@ -2204,189 +2210,188 @@ i:Wait()
 return false
 end
 
-const function s(t, u, v, w, x)
-const y = c.Character
-	const z = (v - u.Position).Magnitude
+const function t(u, v, w, x, y)
+const z = c.Character
+	const A = (w - v.Position).Magnitude
 
-if z <= math.max(w, 3) then
+if A <= math.max(x, 3) then
 		return true
 	end
 
-const A = e.tween_speed or 8
-	const B = A * 8
-	const C = math.max(z / B, 0.05)
+l(u)
+	const B = e.tween_speed or 8
+	const C = B * 9
+	const D = math.max(A / C, 0.05)
 
-t.PlatformStand = true
-
-const D = k:Connect(function()
-		u.AssemblyLinearVelocity = Vector3.zero
-		u.AssemblyAngularVelocity = Vector3.zero
-		for D, E in y:GetDescendants() do
-			if E:IsA"BasePart"then
-				E.CanCollide = false
+const E = k:Connect(function()
+		v.AssemblyLinearVelocity = Vector3.zero
+		v.AssemblyAngularVelocity = Vector3.zero
+		for E, F in z:GetDescendants() do
+			if F:IsA"BasePart"then
+				F.CanCollide = false
 			end
 		end
 	end)
 
-const E = h:Create(
-		u,
-		TweenInfo.new(C, Enum.EasingStyle.Linear),
-		{ CFrame = CFrame.new(v) }
+const F = h:Create(
+		v,
+		TweenInfo.new(D, Enum.EasingStyle.Linear),
+		{ CFrame = CFrame.new(w) }
 	)
 
-local F = false
-	const G = E.Completed:Connect(function()
-		F = true
+local G = false
+	const H = F.Completed:Connect(function()
+		G = true
 	end)
 
-E:Play()
+F:Play()
 
-while not F and not n(t) and not (x and d.Cancelled2) do
+while not G and not o(u) and not (y and d.Cancelled2) do
 		i:Wait()
 	end
 
-if not F then
-		E:Cancel()
+if not G then
+		F:Cancel()
 	end
 
-G:Disconnect()
-	D:Disconnect()
-	t.PlatformStand = false
-	u.AssemblyLinearVelocity = Vector3.zero
+H:Disconnect()
+	E:Disconnect()
+	v.AssemblyLinearVelocity = Vector3.zero
+	v.AssemblyAngularVelocity = Vector3.zero
 
-for H, I in y:GetDescendants() do
-		if I:IsA"BasePart"and I.Name ~= "HumanoidRootPart" then
-			I.CanCollide = true
+for I, J in z:GetDescendants() do
+		if J:IsA"BasePart"and J.Name ~= "HumanoidRootPart" then
+			J.CanCollide = true
 		end
 	end
 
-return F
+return G
 end
 
-const function t(u, v, w, x)
-const y, z = w.X, w.Z
+const function u(v, w, x, y)
+const z, A = x.X, x.Z
 
-while not n(u) do
-		p(u)
+while not o(v) do
+		q(v)
 
-const A = v.Position
-		const B, C = y - A.X, z - A.Z
+const B = w.Position
+		const C, D = z - B.X, A - B.Z
 
-if B * B + C * C < 16 or x <= 0 then
+if C * C + D * D < 16 or y <= 0 then
 			return true
 		end
 
-u:Move(Vector3.new(B, 0, C).Unit, false)
-		x -= j:Wait()
+v:Move(Vector3.new(C, 0, D).Unit, false)
+		y -= j:Wait()
 	end
 
 return false
 end
 
-const u = 6
-
-const function v(
-	w,
-	x,
-	y,
-	z,
-	A,
-	B,
-	C,
-	D
-)
-if e.movement_mode == "Tween" and not D then
-		return s(w, x, y, z, false)
-	end
-
-const E = z * z
-	const F = not C and not D
-	const G, H, I = y.X, y.Y, y.Z
-	local J, K, L = 0, 0, 0
-	local M = x.Position
-	local N = M
-
-while not n(w) and not (D and d.Cancelled2) do
-		p(w)
-
-const O, P = G - N.X, I - N.Z
-		const Q = if A then H - N.Y else 0
-		const R = O * O + P * P
-
-if R + Q * Q < E then
-			return true
-		end
-
-if B and C and C > N.Y + 2 then
-			if R > m(N, B) then
-				return true
-			end
-		end
-
-if (F and J >= 6) or (K > 0.1 and L >= u) or R == 0 then
-			break
-		end
-
-w:Move(Vector3.new(O, 0, P).Unit, false)
-		const S = j:Wait()
-		J += S
-
-N = x.Position
-		if J > 0.2 and (N - M).Magnitude < 0.1 then
-			K += S
-			L += 1
-
-if not F and K > 0.1 and L >= u then
-				break
-			end
-		else
-			M = N
-			K, L = 0, 0
-		end
-	end
-
-return false
-end
+const v = 6
 
 const function w(
 	x,
 	y,
 	z,
 	A,
-	B
+	B,
+	C,
+	D,
+	E
 )
-if e.movement_mode == "Tween" then
-		return s(x, y, z, 4, false)
+if e.movement_mode == "Tween" and not E then
+		return t(x, y, z, A, false)
 	end
 
-local C = v(x, y, z, 4, false, A, B)
-	local D = 0
+const F = A * A
+	const G = not D and not E
+	const H, I, J = z.X, z.Y, z.Z
+	local K, L, M = 0, 0, 0
+	local N = y.Position
+	local O = N
 
-for E = 1, 12 do
-		const F = y.Position.Y
-		if C or D >= 3 or n(x) or z.Y < F + 3 then
+while not o(x) and not (E and d.Cancelled2) do
+		q(x)
+
+const P, Q = H - O.X, J - O.Z
+		const R = if B then I - O.Y else 0
+		const S = P * P + Q * Q
+
+if S + R * R < F then
+			return true
+		end
+
+if C and D and D > O.Y + 2 then
+			if S > n(O, C) then
+				return true
+			end
+		end
+
+if (G and K >= 6) or (L > 0.1 and M >= v) or S == 0 then
 			break
 		end
 
-q()
-		C = v(x, y, z, 4, false, A, B)
-		D = if y.Position.Y > F + 1 then 0 else D + 1
+x:Move(Vector3.new(P, 0, Q).Unit, false)
+		const T = j:Wait()
+		K += T
+
+O = y.Position
+		if K > 0.2 and (O - N).Magnitude < 0.1 then
+			L += T
+			M += 1
+
+if not G and L > 0.1 and M >= v then
+				break
+			end
+		else
+			N = O
+			L, M = 0, 0
+		end
 	end
 
-return C
+return false
+end
+
+const function x(
+	y,
+	z,
+	A,
+	B,
+	C
+)
+if e.movement_mode == "Tween" then
+		return t(y, z, A, 4, false)
+	end
+
+local D = w(y, z, A, 4, false, B, C)
+	local E = 0
+
+for F = 1, 12 do
+		const G = z.Position.Y
+		if D or E >= 3 or o(y) or A.Y < G + 3 then
+			break
+		end
+
+r()
+		D = w(y, z, A, 4, false, B, C)
+		E = if z.Position.Y > G + 1 then 0 else E + 1
+	end
+
+return D
 end
 
 return {
-	InAir = l,
-	HorizontalDistanceSquared = m,
-	Stopped = n,
-	Jump = q,
-	WaitUntilLanded = r,
+	InAir = m,
+	HorizontalDistanceSquared = n,
+	Stopped = o,
+	Jump = r,
+	WaitUntilLanded = s,
 
-TweenTo = s,
-	MoveTowardFor = t,
-	WalkTo = v,
-	WalkRoute = w,
+TweenTo = t,
+	MoveTowardFor = u,
+	WalkTo = w,
+	WalkRoute = x,
 }
 end a.E=function()local c=a.cache.E if not c then c={c=b()}a.cache.E=c end return c.c end end do local function b()
 const c = a.f()
@@ -47159,240 +47164,244 @@ const ac = a.x().Items
 
 const ad = a.f()
 const ae = ad.Context
+const af = a.h().State
 
-const af = a.a()
-const ag = af.RunService
-const ah = af.LocalPlayer
-const ai = af.WaitWhile
+const ag = a.a()
+const ah = ag.RunService
+const ai = ag.LocalPlayer
+const aj = ag.WaitWhile
 
-const aj = a.d()
-const ak = a.bv()
+const ak = a.d()
+const b = a.bv()
 
-const b = a.bP().Pathfind
-const c = a.E()
-const d = c.Stopped
+const c = a.bP().Pathfind
+const d = a.E()
+const e = d.Stopped
 
-const e = a.A()
-const f = e.DoDialog
-const g = e.Dialog
+const f = a.A()
+const g = f.DoDialog
+const h = f.Dialog
 
-const h = 500
-const i = Vector3.new(-2, 0, 8)
+const i = 500
+const j = Vector3.new(-2, 0, 8)
 
-const j = RaycastParams.new()
-j.IncludeInstances = { workspace.Cave }
+const k = RaycastParams.new()
+k.IncludeInstances = { workspace.Cave }
 
-local k
 local l
+local m
 
-const function m(n, o, p, q)
-if o == "Glue Dispenser" or o == "Gummy Mask" or o == "Gummyballer" then
-		return l(n)
+const function n(o, p, q, r)
+const s = ad.Root
+	if (s.Position - o).Magnitude <= 9 then
+		return true
 	end
 
-if not q and (ad.Root.Position - n).Magnitude > 9 and not k() then
+if af.movement_mode == "Tween" then
+		return d.TweenTo(ad.Humanoid, s, o + Vector3.new(0, 3, 0), 5, false)
+	end
+
+if p == "Glue Dispenser" or p == "Gummy Mask" or p == "Gummyballer" then
+		return m(o)
+	end
+
+if not r and not l() then
 		return false
 	end
 
-const r = ad.Root
-	if (r.Position - n).Magnitude > 9 then
-		if not b(n, o, p) then
-			return false
-		end
-
-ai(function()
-			return r.AssemblyLinearVelocity.Magnitude > 0.1
-		end, 2)
-
-if (r.Position - n).Magnitude > 9 then
-			return false
-		end
+if not c(o, p, q) then
+		return false
 	end
-	return true
+
+aj(function()
+		return s.AssemblyLinearVelocity.Magnitude > 0.1
+	end, 2)
+
+return (s.Position - o).Magnitude <= 9
 end
 
-l = function(n)
-const o = ad.Character
-	const p = ad.Humanoid
-	const q = ad.Root
+m = function(o)
+const p = ad.Character
+	const q = ad.Humanoid
+	const r = ad.Root
 
-if (q.Position - n).Magnitude > h then
-		const r = workspace.Toys:FindFirstChild"Gummy Bee Claimer"
-const s = if r then r:FindFirstChild"Platform"else nil
+if (r.Position - o).Magnitude > i then
+		const s = workspace.Toys:FindFirstChild"Gummy Bee Claimer"
+const t = if s then s:FindFirstChild"Platform"else nil
 
 if
-			not s
-			or not s:IsA"BasePart"
-or not m(s.Position + i, "Gummy Bee Claimer", nil, true)
+			not t
+			or not t:IsA"BasePart"
+or not n(t.Position + j, "Gummy Bee Claimer", nil, true)
 		then
 			return false
 		end
 
-const t = workspace:GetServerTimeNow()
-		const u = aj.Cache().PlayerActiveTimes.Gumdrops
-		local v = if type(u) == "number" then math.clamp(2 - (t - u), 0, 2) else 0
+const u = workspace:GetServerTimeNow()
+		const v = ak.Cache().PlayerActiveTimes.Gumdrops
+		local w = if type(v) == "number" then math.clamp(2 - (u - v), 0, 2) else 0
 
-while v > 0 and not d(p) do
-			v -= ag.Heartbeat:Wait()
+while w > 0 and not e(q) do
+			w -= ah.Heartbeat:Wait()
 		end
 
-if not c.WaitUntilLanded(o, p) then
+if not d.WaitUntilLanded(p, q) then
 			return false
 		end
 
-c.Jump()
-		const w = os.clock() + 4
+d.Jump()
+		const x = os.clock() + 4
 
-while not ac.GummyBee and os.clock() < w and ag.Heartbeat:Wait() do
-			if d(p) then
+while not ac.GummyBee and os.clock() < x and ah.Heartbeat:Wait() do
+			if e(q) then
 				return false
 			end
 		end
 
-aj.Event.PlayerActivesCommand{
+ak.Event.PlayerActivesCommand{
 			Name = "Gumdrops",
 		}
 
 if
-			not ai(function()
-				return not d(p) and (q.Position - n).Magnitude > h
-			end, 4) or d(p)
+			not aj(function()
+				return not e(q) and (r.Position - o).Magnitude > i
+			end, 4) or e(q)
 		then
 			return false
 		end
 
-if not c.WaitUntilLanded(o, p) then
+if not d.WaitUntilLanded(p, q) then
 			return false
 		end
 	end
 
-return c.WalkTo(p, q, n, 8, true)
+return d.WalkTo(q, r, o, 8, true)
 end
 
-k = function()
-if (ad.Root.Position - ak.GummyBearShop).Magnitude >= h then
+l = function()
+if (ad.Root.Position - b.GummyBearShop).Magnitude >= i then
 		return true
 	end
 
-if table.find(aj.Cache().Accessories, "Gummy Mask") then
-		const n = workspace.NPCs["Gummy Bear"]
-		if not m(n.Platform.Position, "Gummy Bear", nil, true) then
+if table.find(ak.Cache().Accessories, "Gummy Mask") then
+		const o = workspace.NPCs["Gummy Bear"]
+		if not n(o.Platform.Position, "Gummy Bear", nil, true) then
 			return false
 		end
 
-aj.Button("NPCs", nil, ah, n)
-		const o = ai(function() return not g.Visible end, 4)
+ak.Button("NPCs", nil, ai, o)
+		const p = aj(function() return not h.Visible end, 4)
 
-if not o then
+if not p then
 			return false
 		end
 
-const p = ad.Root
-		const q = f()
+const q = ad.Root
+		const r = g()
 
-if not q then
+if not r then
 			return false
 		end
 
 if
-			not ai(function()
-				return (p.Position - n.Platform.Position).Magnitude < h
+			not aj(function()
+				return (q.Position - o.Platform.Position).Magnitude < i
 			end, 4)
 		then
 			return false
 		end
 	else
 		ad.Humanoid.Health = 0
-		ah.CharacterAdded:Wait()
+		ai.CharacterAdded:Wait()
 		task.wait(1)
 	end
 
 return not ae.Cancelled
 end
 
-const n = {
+const o = {
 	"Cloud Boost",
 	"Cloud Boost+",
 }
 
-const function o(
-	p,
+const function p(
 	q,
 	r,
 	s,
 	t,
 	u,
 	v,
-	w
+	w,
+	x
 )
-const x = ad.Root
-	const y = ad.Humanoid
+const y = ad.Root
+	const z = ad.Humanoid
 
-const z = q * q
-	const A = os.clock()
+const A = r * r
+	const B = os.clock()
 
-local B, C = x.Position
-local D = 0
+local C, D = y.Position
+local E = 0
 
 while true do
-		if ae.Cancelled or ae.Cancelled2 or r and s and not r[s] then
+		if ae.Cancelled or ae.Cancelled2 or s and t and not s[t] then
 			return false
 		end
 
-const E = x.Position
-		const F = if v then p.Position else p
+const F = y.Position
+		const G = if w then q.Position else q
 
-const G = F.X - E.X
-		const H = F.Z - E.Z
-		const I = G * G + H * H
+const H = G.X - F.X
+		const I = G.Z - F.Z
+		const J = H * H + I * I
 
-if I < z then
-			if w then
-				const J = workspace:GetServerTimeNow()
-				for K, L in n do
-					const M = aj.GetBuffInfo(L)
-					if M and J - M < 1 then
-						w = nil
+if J < A then
+			if x then
+				const K = workspace:GetServerTimeNow()
+				for L, M in o do
+					const N = ak.GetBuffInfo(M)
+					if N and K - N < 1 then
+						x = nil
 						break
 					end
 				end
 
-if not (C and I > 9) then
-					C = nil
-					ag.Heartbeat:Wait()
+if not (D and J > 9) then
+					D = nil
+					ah.Heartbeat:Wait()
 					continue
 				end
 			else
-				if u and s then
-					ac.PreciseCollected[s] = true
-				elseif t and r and s then
-					r[s] = nil
+				if v and t then
+					ac.PreciseCollected[t] = true
+				elseif u and s and t then
+					s[t] = nil
 				end
 
 return true
 			end
 		end
 
-C = true
-		y:Move(Vector3.new(G, 0, H).Unit, false)
-		const J = ag.PreRender:Wait()
+D = true
+		z:Move(Vector3.new(H, 0, I).Unit, false)
+		const K = ah.PreRender:Wait()
 
-if os.clock() - A > 0.2 and (x.Position - B).Magnitude < 0.1 then
-			D += J
-			if D > 0.1 then
+if os.clock() - B > 0.2 and (y.Position - C).Magnitude < 0.1 then
+			E += K
+			if E > 0.1 then
 				return false
 			end
 		else
-			B = x.Position
-			D = 0
+			C = y.Position
+			E = 0
 		end
 	end
 end
 
 return {
-	Move = m,
-	GummyLeave = k,
-	FarmParticle = o,
+	Move = n,
+	GummyLeave = l,
+	FarmParticle = p,
 }
 end a.bQ=function()local ab=a.cache.bQ if not ab then ab={c=aa()}a.cache.bQ=ab end return ab.c end end do local function aa()
 const ab = a.f()

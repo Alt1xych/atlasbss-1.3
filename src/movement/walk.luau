@@ -9,6 +9,11 @@ const Heartbeat = Services.RunService.Heartbeat
 const PreRender = Services.RunService.PreRender
 const Stepped = Services.RunService.Stepped
 
+const function prevent_ragdoll(humanoid: Humanoid)
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+end
+
 const function InAir(character: Model, humanoid: Humanoid): boolean
 	if humanoid.Jump then
 		return true
@@ -49,6 +54,7 @@ const function get_target_walkspeed(): number
 end
 
 const function apply_walkspeed(humanoid: Humanoid)
+	prevent_ragdoll(humanoid)
 	if StateConfig.enable_walkspeed then
 		humanoid.WalkSpeed = get_target_walkspeed()
 	end
@@ -88,11 +94,10 @@ const function TweenTo(humanoid: Humanoid, root: BasePart, target: Vector3, radi
 		return true
 	end
 
+	prevent_ragdoll(humanoid)
 	const raw_tween = StateConfig.tween_speed or 8
-	const speed = raw_tween * 8
+	const speed = raw_tween * 9
 	const duration = math.max(dist / speed, 0.05)
-
-	humanoid.PlatformStand = true
 
 	const noclip_conn = Stepped:Connect(function()
 		root.AssemblyLinearVelocity = Vector3.zero
@@ -127,8 +132,8 @@ const function TweenTo(humanoid: Humanoid, root: BasePart, target: Vector3, radi
 
 	conn:Disconnect()
 	noclip_conn:Disconnect()
-	humanoid.PlatformStand = false
 	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
 
 	for _, part in character:GetDescendants() do
 		if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then

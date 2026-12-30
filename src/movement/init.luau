@@ -3,6 +3,7 @@ const Items = require("@s/listeners/state").Items
 
 const State = require("@s/state")
 const Context = State.Context
+const StateConfig = require("@s/core/config").State
 
 const Services = require("@s/services")
 const RunService = Services.RunService
@@ -29,37 +30,35 @@ params.IncludeInstances = { workspace.Cave }
 local GummyLeave: () -> boolean
 local MoveToGlueDispenser: (Vector3) -> boolean
 
---todo pathfinding to glue dispenser > use cannon
---todo if glider is active, disable it
---todo use glider for movement
-
 const function Move(waypoint: Vector3, name: string?, waypoints: { Types.Waypoint }?, skip_cave_exit: boolean?): boolean
+	const root = State.Root
+	if (root.Position - waypoint).Magnitude <= 9 then
+		return true
+	end
+
+	if StateConfig.movement_mode == "Tween" then
+		return Walk.TweenTo(State.Humanoid, root, waypoint + Vector3.new(0, 3, 0), 5, false)
+	end
+
 	if name == "Glue Dispenser" or name == "Gummy Mask" or name == "Gummyballer" then
 		return MoveToGlueDispenser(waypoint)
 	end
 
-	if not skip_cave_exit and (State.Root.Position - waypoint).Magnitude > 9 and not GummyLeave() then
+	if not skip_cave_exit and not GummyLeave() then
 		return false
 	end
 
-	const root = State.Root
-	if (root.Position - waypoint).Magnitude > 9 then
-		if not Pathfind(waypoint, name, waypoints) then
-			return false
-		end
-
-		WaitWhile(function()
-			return root.AssemblyLinearVelocity.Magnitude > 0.1
-		end, 2)
-
-		if (root.Position - waypoint).Magnitude > 9 then
-			return false
-		end
+	if not Pathfind(waypoint, name, waypoints) then
+		return false
 	end
-	return true
+
+	WaitWhile(function()
+		return root.AssemblyLinearVelocity.Magnitude > 0.1
+	end, 2)
+
+	return (root.Position - waypoint).Magnitude <= 9
 end
 
---todo update glue dispenser
 MoveToGlueDispenser = function(waypoint: Vector3): boolean
 	const character = State.Character
 	const humanoid = State.Humanoid
