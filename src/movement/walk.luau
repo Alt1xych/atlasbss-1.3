@@ -1,5 +1,6 @@
 const State = require("@s/state")
 const Context = State.Context
+const StateConfig = require("@s/core/config").State
 
 const Services = require("@s/services")
 const UserInputService = Services.UserInputService
@@ -52,10 +53,44 @@ const function WaitUntilLanded(character: Model, humanoid: Humanoid): boolean
 	return false
 end
 
+const function TweenTo(humanoid: Humanoid, root: BasePart, target: Vector3, radius: number, farm_path: boolean?): boolean
+	const limit = radius * radius
+	const bv = Instance.new("BodyVelocity")
+	bv.Name = "AtlasTween"
+	bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+	bv.Velocity = Vector3.zero
+	bv.Parent = root
+
+	local reached = false
+
+	while not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
+		const pos = root.Position
+		const diff = target - pos
+		const dist_sq = diff.X * diff.X + diff.Y * diff.Y + diff.Z * diff.Z
+
+		if dist_sq <= limit then
+			reached = true
+			break
+		end
+
+		const speed = StateConfig.tween_speed or 85
+		bv.Velocity = diff.Unit * speed
+		Heartbeat:Wait()
+	end
+
+	bv:Destroy()
+	root.AssemblyLinearVelocity = Vector3.zero
+	return reached
+end
+
 const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3, duration: number): boolean
 	const x, z = target.X, target.Z
 
 	while not Stopped(humanoid) do
+		if StateConfig.custom_speed then
+			humanoid.WalkSpeed = StateConfig.move_speed or 65
+		end
+
 		const pos = root.Position
 		const dx, dz = x - pos.X, z - pos.Z
 
@@ -83,6 +118,10 @@ const function WalkTo(
 	route_start_y: number?,
 	farm_path: boolean?
 ): boolean
+	if StateConfig.tween_move then
+		return TweenTo(humanoid, root, target, radius, farm_path)
+	end
+
 	const limit = radius * radius
 	const bounded = not route_start_y and not farm_path
 	const x, y, z = target.X, target.Y, target.Z
@@ -91,6 +130,10 @@ const function WalkTo(
 	local pos = last
 
 	while not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
+		if StateConfig.custom_speed then
+			humanoid.WalkSpeed = StateConfig.move_speed or 65
+		end
+
 		const dx, dz = x - pos.X, z - pos.Z
 		const dy = if spatial then y - pos.Y else 0
 		const horizontal = dx * dx + dz * dz
@@ -139,6 +182,10 @@ const function WalkRoute(
 	next_target: Vector3?,
 	route_start_y: number
 ): boolean
+	if StateConfig.tween_move then
+		return TweenTo(humanoid, root, target, 4, false)
+	end
+
 	local reached = WalkTo(humanoid, root, target, 4, false, next_target, route_start_y)
 	local misses = 0
 
@@ -163,6 +210,7 @@ return {
 	Jump = Jump,
 	WaitUntilLanded = WaitUntilLanded,
 
+	TweenTo = TweenTo,
 	MoveTowardFor = MoveTowardFor,
 	WalkTo = WalkTo,
 	WalkRoute = WalkRoute,
