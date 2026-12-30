@@ -47037,6 +47037,13 @@ const function t(
 	y,
 	z
 )
+
+if ad.movement_mode == "Tween" and not z then
+		return {
+			{ Position = v + Vector3.new(0, 3, 0), Label = "" },
+		}
+	end
+
 if not z then
 		const A = w == true
 		if q ~= A then

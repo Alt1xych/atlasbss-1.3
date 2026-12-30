@@ -60,6 +60,13 @@ const function GetPath(
 	custom_waypoints: Waypoints?,
 	custom_connections: Connections?
 ): Path?
+	-- Если включен Tween, возвращаем прямой маршрут из 1 конечной точки без лестниц и обходов!
+	if StateConfig.movement_mode == "Tween" and not custom_connections then
+		return {
+			{ Position = destination + Vector3.new(0, 3, 0), Label = "" },
+		}
+	end
+
 	if not custom_connections then
 		const use_cannon = cannon == true
 		if cannon_enabled ~= use_cannon then
@@ -102,7 +109,6 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 		return false
 	end
 
-	-- В режиме Tween летим напрямую сквозь стены в любую точку без построения наземных маршрутов и ресетов
 	if StateConfig.movement_mode == "Tween" then
 		return Walk.TweenTo(humanoid, root, waypoint + Vector3.new(0, 3, 0), 5, false)
 	end
