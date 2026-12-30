@@ -2129,234 +2129,298 @@ const e = a.h().State
 
 const f = a.a()
 const g = f.UserInputService
-const h = f.RunService.Heartbeat
-const i = f.RunService.PreRender
+const h = f.TweenService
+const i = f.RunService.Heartbeat
+const j = f.RunService.PreRender
+const k = f.RunService.Stepped
 
-const function j(k, l)
-if l.Jump then
+const function l(m, n)
+if n.Jump then
 		return true
 	end
 
-const m = l:GetState()
-	return m == Enum.HumanoidStateType.Freefall
-		or m == Enum.HumanoidStateType.Landed
-		or k:FindFirstChild"Glider"~= nil
+const o = n:GetState()
+	return o == Enum.HumanoidStateType.Freefall
+		or o == Enum.HumanoidStateType.Landed
+		or m:FindFirstChild"Glider"~= nil
 end
 
-const function k(l, m)
-const n, o = m.X - l.X, m.Z - l.Z
-	return n * n + o * o
-end
-
-const function l(m)
-return m.Health == 0 or d.Cancelled == true or e.stop_everything == true
-end
-
-const function m()
-const n = e.min_walkspeed or 50
-	const o = e.max_walkspeed or 90
-
-if not e.smart_walkspeed then
-		return n
-	end
-
-if e.max_speed_outside and not c.Field then
-		return o
-	end
-
-if d.Priority and d.Priority >= 10 then
-		return o
-	end
-
-return math.clamp(o, n, o)
+const function m(n, o)
+const p, q = o.X - n.X, o.Z - n.Z
+	return p * p + q * q
 end
 
 const function n(o)
-	if e.enable_walkspeed then
-		o.WalkSpeed = m()
-	end
+return o.Health == 0 or d.Cancelled == true or e.stop_everything == true
 end
 
 const function o()
-	const p= {}
-	for q, r in getconnections(g.JumpRequest) do
-		table.insert(p, r)
-		r:Disable()
+const p = e.min_walkspeed or 50
+	const q = e.max_walkspeed or 90
+
+if not e.smart_walkspeed then
+		return p
+	end
+
+if e.max_speed_outside and not c.Field then
+		return q
+	end
+
+if d.Priority and d.Priority >= 10 then
+		return q
+	end
+
+return math.clamp(q, p, q)
+end
+
+const function p(q)
+	if e.enable_walkspeed then
+		q.WalkSpeed = o()
+	end
+end
+
+const function q()
+	const r= {}
+	for s, t in getconnections(g.JumpRequest) do
+		table.insert(r, t)
+		t:Disable()
 	end
 
 c.Humanoid.Jump = true
-	for q, r in p do r:Enable() end
+	for s, t in r do t:Enable() end
 end
 
-const function p(q, r)
-const s = os.clock() + 4
+const function r(s, t)
+const u = os.clock() + 4
 
-while not l(r) and os.clock() < s do
-		if not j(q, r) then
+while not n(t) and os.clock() < u do
+		if not l(s, t) then
 			return true
 		end
 
-h:Wait()
+i:Wait()
 	end
 
 return false
 end
 
-const function q(r, s, t, u, v)
-const w = u * u
-	const x = Instance.new"BodyVelocity"
-x.Name = "AtlasTween"
-	x.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-	x.Velocity = Vector3.zero
-	x.Parent = s
-
-local y = false
-
-while not l(r) and not (v and d.Cancelled2) do
-		const z = s.Position
-		const A = t - z
-		const B = A.X * A.X + A.Y * A.Y + A.Z * A.Z
-
-if B <= w then
-			y = true
-			break
-		end
-
-const C = e.tween_speed or 12
-		const D = C * 10
-		x.Velocity = A.Unit * D
-		h:Wait()
+const function s(t, u, v, w, x)
+const y = (v - u.Position).Magnitude
+	if y <= 1.5 then
+		u.CFrame = CFrame.new(v)
+		return true
 	end
 
-x:Destroy()
-	s.AssemblyLinearVelocity = Vector3.zero
-	return y
+const z = math.max(y / w, 0.03)
+	const A = h:Create(
+		u,
+		TweenInfo.new(z, Enum.EasingStyle.Linear),
+		{ CFrame = CFrame.new(v) }
+	)
+
+local B = false
+	const C = A.Completed:Connect(function()
+		B = true
+	end)
+
+A:Play()
+
+while not B and not n(t) and not (x and d.Cancelled2) do
+		u.AssemblyLinearVelocity = Vector3.zero
+		i:Wait()
+	end
+
+if not B then
+		A:Cancel()
+	end
+
+C:Disconnect()
+	return B
 end
 
-const function r(s, t, u, v)
-const w, x = u.X, u.Z
+const function t(u, v, w, x, y)
+const z = c.Character
+	const A = v.Position
+	const B = (w - A).Magnitude
 
-while not l(s) do
-		n(s)
+if B <= x then
+		return true
+	end
 
-const y = t.Position
-		const z, A = w - y.X, x - y.Z
+const C = e.tween_speed or 8
+	const D = C * 12
 
-if z * z + A * A < 16 or v <= 0 then
+const E = Instance.new"BodyVelocity"
+E.Name = "AtlasTweenHold"
+	E.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+	E.Velocity = Vector3.zero
+	E.Parent = v
+
+const F = k:Connect(function()
+		for F, G in z:GetDescendants() do
+			if G:IsA"BasePart"then
+				G.CanCollide = false
+			end
+		end
+	end)
+
+local G = false
+
+if B > 45 then
+
+const H = math.max(A.Y, w.Y) + 35
+		const I = Vector3.new(A.X, H, A.Z)
+		const J = Vector3.new(w.X, H, w.Z)
+
+if s(u, v, I, D, y) then
+			if s(u, v, J, D, y) then
+				G = s(u, v, w, D, y)
+			end
+		end
+	else
+		G = s(u, v, w, D, y)
+	end
+
+F:Disconnect()
+	E:Destroy()
+	v.AssemblyLinearVelocity = Vector3.zero
+
+for H, I in z:GetDescendants() do
+		if I:IsA"BasePart"and I.Name ~= "HumanoidRootPart" then
+			I.CanCollide = true
+		end
+	end
+
+return G
+end
+
+const function u(v, w, x, y)
+const z, A = x.X, x.Z
+
+while not n(v) do
+		p(v)
+
+const B = w.Position
+		const C, D = z - B.X, A - B.Z
+
+if C * C + D * D < 16 or y <= 0 then
 			return true
 		end
 
-s:Move(Vector3.new(z, 0, A).Unit, false)
-		v -= i:Wait()
+v:Move(Vector3.new(C, 0, D).Unit, false)
+		y -= j:Wait()
 	end
 
 return false
 end
 
-const s = 6
+const v = 6
 
-const function t(
-	u,
-	v,
-	w,
+const function w(
 	x,
 	y,
 	z,
 	A,
-	B
+	B,
+	C,
+	D,
+	E
 )
-if e.movement_mode == "Tween" then
-		return q(u, v, w, x, B)
+const F = (z - y.Position).Magnitude
+	const G = math.abs(z.Y - y.Position.Y)
+
+if e.movement_mode == "Tween" and not E and (F > 55 or G > 10) then
+		return t(x, y, z, A, E)
 	end
 
-const C = x * x
-	const D = not A and not B
-	const E, F, G = w.X, w.Y, w.Z
-	local H, I, J = 0, 0, 0
-	local K = v.Position
-	local L = K
+const H = A * A
+	const I = not D and not E
+	const J, K, L = z.X, z.Y, z.Z
+	local M, N, O = 0, 0, 0
+	local P = y.Position
+	local Q = P
 
-while not l(u) and not (B and d.Cancelled2) do
-		n(u)
+while not n(x) and not (E and d.Cancelled2) do
+		p(x)
 
-const M, N = E - L.X, G - L.Z
-		const O = if y then F - L.Y else 0
-		const P = M * M + N * N
+const R, S = J - Q.X, L - Q.Z
+		const T = if B then K - Q.Y else 0
+		const U = R * R + S * S
 
-if P + O * O < C then
+if U + T * T < H then
 			return true
 		end
 
-if z and A and A > L.Y + 2 then
-			if P > k(L, z) then
+if C and D and D > Q.Y + 2 then
+			if U > m(Q, C) then
 				return true
 			end
 		end
 
-if (D and H >= 6) or (I > 0.1 and J >= s) or P == 0 then
+if (I and M >= 6) or (N > 0.1 and O >= v) or U == 0 then
 			break
 		end
 
-u:Move(Vector3.new(M, 0, N).Unit, false)
-		const Q = i:Wait()
-		H += Q
+x:Move(Vector3.new(R, 0, S).Unit, false)
+		const V = j:Wait()
+		M += V
 
-L = v.Position
-		if H > 0.2 and (L - K).Magnitude < 0.1 then
-			I += Q
-			J += 1
+Q = y.Position
+		if M > 0.2 and (Q - P).Magnitude < 0.1 then
+			N += V
+			O += 1
 
-if not D and I > 0.1 and J >= s then
+if not I and N > 0.1 and O >= v then
 				break
 			end
 		else
-			K = L
-			I, J = 0, 0
+			P = Q
+			N, O = 0, 0
 		end
 	end
 
 return false
 end
 
-const function u(
-	v,
-	w,
-	x,
+const function x(
 	y,
-	z
+	z,
+	A,
+	B,
+	C
 )
 if e.movement_mode == "Tween" then
-		return q(v, w, x, 4, false)
+		return t(y, z, A, 4, false)
 	end
 
-local A = t(v, w, x, 4, false, y, z)
-	local B = 0
+local D = w(y, z, A, 4, false, B, C)
+	local E = 0
 
-for C = 1, 12 do
-		const D = w.Position.Y
-		if A or B >= 3 or l(v) or x.Y < D + 3 then
+for F = 1, 12 do
+		const G = z.Position.Y
+		if D or E >= 3 or n(y) or A.Y < G + 3 then
 			break
 		end
 
-o()
-		A = t(v, w, x, 4, false, y, z)
-		B = if w.Position.Y > D + 1 then 0 else B + 1
+q()
+		D = w(y, z, A, 4, false, B, C)
+		E = if z.Position.Y > G + 1 then 0 else E + 1
 	end
 
-return A
+return D
 end
 
 return {
-	InAir = j,
-	HorizontalDistanceSquared = k,
-	Stopped = l,
-	Jump = o,
-	WaitUntilLanded = p,
+	InAir = l,
+	HorizontalDistanceSquared = m,
+	Stopped = n,
+	Jump = q,
+	WaitUntilLanded = r,
 
-TweenTo = q,
-	MoveTowardFor = r,
-	WalkTo = t,
-	WalkRoute = u,
+TweenTo = t,
+	MoveTowardFor = u,
+	WalkTo = w,
+	WalkRoute = x,
 }
 end a.E=function()local c=a.cache.E if not c then c={c=b()}a.cache.E=c end return c.c end end do local function b()
 const c = a.f()
