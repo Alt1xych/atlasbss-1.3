@@ -120,6 +120,13 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Auto Keep Old", "amulet_snail_old", false),
 		UI.Button("Configure Amulet", "amulet_snail_open"),
 	}, { Right = true }),
+		UI.Folder("Stick Bug", {
+		UI.Switch("Auto Kill Stick Bug", "stickbug", false),
+		UI.Switch("Collect Tokens", "stickbug_tokens", true, { Indent = true }),
+		UI.Switch("Auto Summon", "stickbug_summon", false),
+		UI.Switch("Auto Summon (Tickets)", "stickbug_tickets", false, { Indent = true }),
+	}, { Right = true }),
+
 
 	UI.Folder("Ant Challenge", {
 		UI.Switch("Auto Ant Challenge", "ant", false),
