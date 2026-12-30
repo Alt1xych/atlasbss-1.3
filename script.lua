@@ -47193,215 +47193,215 @@ local m
 
 const function n(o, p, q, r)
 const s = ad.Root
-	if (s.Position - o).Magnitude <= 9 then
-		return true
-	end
+if (s.Position - o).Magnitude <= 9 then
+return true
+end
 
 if af.movement_mode == "Tween" then
-		return d.TweenTo(ad.Humanoid, s, o + Vector3.new(0, 3, 0), 5, false)
-	end
+return d.TweenTo(ad.Humanoid, s, o + Vector3.new(0, 3, 0), 5, false)
+end
 
 if p == "Glue Dispenser" or p == "Gummy Mask" or p == "Gummyballer" then
-		return m(o)
-	end
+return m(o)
+end
 
 if not r and not l() then
-		return false
-	end
+return false
+end
 
 if not c(o, p, q) then
-		return false
-	end
+return false
+end
 
 aj(function()
-		return s.AssemblyLinearVelocity.Magnitude > 0.1
-	end, 2)
+return s.AssemblyLinearVelocity.Magnitude > 0.1
+end, 2)
 
 return (s.Position - o).Magnitude <= 9
 end
 
 m = function(o)
 const p = ad.Character
-	const q = ad.Humanoid
-	const r = ad.Root
+const q = ad.Humanoid
+const r = ad.Root
 
 if (r.Position - o).Magnitude > i then
-		const s = workspace.Toys:FindFirstChild"Gummy Bee Claimer"
+const s = workspace.Toys:FindFirstChild"Gummy Bee Claimer"
 const t = if s then s:FindFirstChild"Platform"else nil
 
 if
-			not t
-			or not t:IsA"BasePart"
+not t
+or not t:IsA"BasePart"
 or not n(t.Position + j, "Gummy Bee Claimer", nil, true)
-		then
-			return false
-		end
+then
+return false
+end
 
 const u = workspace:GetServerTimeNow()
-		const v = ak.Cache().PlayerActiveTimes.Gumdrops
-		local w = if type(v) == "number" then math.clamp(2 - (u - v), 0, 2) else 0
+const v = ak.Cache().PlayerActiveTimes.Gumdrops
+local w = if type(v) == "number" then math.clamp(2 - (u - v), 0, 2) else 0
 
 while w > 0 and not e(q) do
-			w -= ah.Heartbeat:Wait()
-		end
+w -= ah.Heartbeat:Wait()
+end
 
 if not d.WaitUntilLanded(p, q) then
-			return false
-		end
+return false
+end
 
 d.Jump()
-		const x = os.clock() + 4
+const x = os.clock() + 4
 
 while not ac.GummyBee and os.clock() < x and ah.Heartbeat:Wait() do
-			if e(q) then
-				return false
-			end
-		end
+if e(q) then
+return false
+end
+end
 
 ak.Event.PlayerActivesCommand{
-			Name = "Gumdrops",
-		}
+Name = "Gumdrops",
+}
 
 if
-			not aj(function()
-				return not e(q) and (r.Position - o).Magnitude > i
-			end, 4) or e(q)
-		then
-			return false
-		end
+not aj(function()
+return not e(q) and (r.Position - o).Magnitude > i
+end, 4) or e(q)
+then
+return false
+end
 
 if not d.WaitUntilLanded(p, q) then
-			return false
-		end
-	end
+return false
+end
+end
 
 return d.WalkTo(q, r, o, 8, true)
 end
 
 l = function()
 if (ad.Root.Position - b.GummyBearShop).Magnitude >= i then
-		return true
-	end
+return true
+end
 
 if table.find(ak.Cache().Accessories, "Gummy Mask") then
-		const o = workspace.NPCs["Gummy Bear"]
-		if not n(o.Platform.Position, "Gummy Bear", nil, true) then
-			return false
-		end
+const o = workspace.NPCs["Gummy Bear"]
+if not n(o.Platform.Position, "Gummy Bear", nil, true) then
+return false
+end
 
 ak.Button("NPCs", nil, ai, o)
-		const p = aj(function() return not h.Visible end, 4)
+const p = aj(function() return not h.Visible end, 4)
 
 if not p then
-			return false
-		end
+return false
+end
 
 const q = ad.Root
-		const r = g()
+const r = g()
 
 if not r then
-			return false
-		end
+return false
+end
 
 if
-			not aj(function()
-				return (q.Position - o.Platform.Position).Magnitude < i
-			end, 4)
-		then
-			return false
-		end
-	else
-		ad.Humanoid.Health = 0
-		ai.CharacterAdded:Wait()
-		task.wait(1)
-	end
+not aj(function()
+return (q.Position - o.Platform.Position).Magnitude < i
+end, 4)
+then
+return false
+end
+else
+ad.Humanoid.Health = 0
+ai.CharacterAdded:Wait()
+task.wait(1)
+end
 
 return not ae.Cancelled
 end
 
 const o = {
-	"Cloud Boost",
-	"Cloud Boost+",
+"Cloud Boost",
+"Cloud Boost+",
 }
 
 const function p(
-	q,
-	r,
-	s,
-	t,
-	u,
-	v,
-	w,
-	x
+q,
+r,
+s,
+t,
+u,
+v,
+w,
+x
 )
 const y = ad.Root
-	const z = ad.Humanoid
+const z = ad.Humanoid
 
 const A = r * r
-	const B = os.clock()
+const B = os.clock()
 
 local C, D = y.Position
 local E = 0
 
 while true do
-		if ae.Cancelled or ae.Cancelled2 or s and t and not s[t] then
-			return false
-		end
+if ae.Cancelled or ae.Cancelled2 or s and t and not s[t] then
+return false
+end
 
 const F = y.Position
-		const G = if w then q.Position else q
+const G = if w then q.Position else q
 
 const H = G.X - F.X
-		const I = G.Z - F.Z
-		const J = H * H + I * I
+const I = G.Z - F.Z
+const J = H * H + I * I
 
 if J < A then
-			if x then
-				const K = workspace:GetServerTimeNow()
-				for L, M in o do
-					const N = ak.GetBuffInfo(M)
-					if N and K - N < 1 then
-						x = nil
-						break
-					end
-				end
+if x then
+const K = workspace:GetServerTimeNow()
+for L, M in o do
+const N = ak.GetBuffInfo(M)
+if N and K - N < 1 then
+x = nil
+break
+end
+end
 
 if not (D and J > 9) then
-					D = nil
-					ah.Heartbeat:Wait()
-					continue
-				end
-			else
-				if v and t then
-					ac.PreciseCollected[t] = true
-				elseif u and s and t then
-					s[t] = nil
-				end
+D = nil
+ah.Heartbeat:Wait()
+continue
+end
+else
+if v and t then
+ac.PreciseCollected[t] = true
+elseif u and s and t then
+s[t] = nil
+end
 
 return true
-			end
-		end
+end
+end
 
 D = true
-		z:Move(Vector3.new(H, 0, I).Unit, false)
-		const K = ah.PreRender:Wait()
+z:Move(Vector3.new(H, 0, I).Unit, false)
+const K = ah.PreRender:Wait()
 
 if os.clock() - B > 0.2 and (y.Position - C).Magnitude < 0.1 then
-			E += K
-			if E > 0.1 then
-				return false
-			end
-		else
-			C = y.Position
-			E = 0
-		end
-	end
+E += K
+if E > 0.1 then
+return false
+end
+else
+C = y.Position
+E = 0
+end
+end
 end
 
 return {
-	Move = n,
-	GummyLeave = l,
-	FarmParticle = p,
+Move = n,
+GummyLeave = l,
+FarmParticle = p,
 }
 end a.bQ=function()local ab=a.cache.bQ if not ab then ab={c=aa()}a.cache.bQ=ab end return ab.c end end do local function aa()
 const ab = a.f()
