@@ -47073,8 +47073,18 @@ const y = ac.Character
 	const z = ac.Humanoid
 	const A = ac.Root
 
+if d(z) then
+		return false
+	end
+
+if ad.movement_mode == "Tween" then
+		return b.TweenTo(z, A, v + Vector3.new(0, 3, 0), 5, false)
+	end
+
 b.WaitUntilLanded(y, z)
-	if d(z) then return false end
+	if d(z) then
+		return false
+	end
 
 const B = x or t(A.Position, v, ad.cannon, ad.jump_shortcuts)
 	if not B then
@@ -47084,8 +47094,7 @@ C("No path found", w or "<no name>", { Type = "error" })
 if c(A.Position, j.SpawnPos.Value.Position) > 81 then
 			z.Health = 0
 			j.CharacterAdded:Wait()
-
-ac.Context.Cancelled = nil
+			ac.Context.Cancelled = nil
 		end
 
 task.wait(1)
