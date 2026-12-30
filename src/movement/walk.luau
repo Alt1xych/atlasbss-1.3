@@ -1,4 +1,3 @@
-cat << 'EOF' > src/movement/walk.luau
 const State = require("@s/state")
 const Context = State.Context
 const StateConfig = require("@s/core/config").State
@@ -299,14 +298,3 @@ return {
 	WalkTo = WalkTo,
 	WalkRoute = WalkRoute,
 }
-EOF
-mkdir -p ~/.local/bin && export PATH="$HOME/.local/bin:$PATH"
-if ! command -v lune >/dev/null 2>&1; then
-  gh release download -R lune-org/lune -p '*linux-x86_64.zip' -D /tmp
-  gh release download -R seaofvoices/darklua -p '*linux-x86_64.zip' -D /tmp
-  unzip -o '/tmp/*.zip' -d ~/.local/bin
-fi
-printf 'return "Atlas v1.3"' > src/build_title.luau
-lune run .vscode/build.luau
-cp dist/script.luau script.lua
-git add . && git commit -m "feat: 3-stage overhead noclip tween flight" && git push
