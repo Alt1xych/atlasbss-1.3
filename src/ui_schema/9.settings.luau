@@ -11,7 +11,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 		UI.Switch("Coconuts", "speed_coconuts", true, { Indent = true }),
 		UI.Switch("Showers", "speed_showers", true, { Indent = true }),
 		UI.Slider("Minimum Walk Speed", "min_walkspeed", 16, 120, 50),
-		UI.Slider("Maximum Walk Speed", "max_walkspeed", 16, 150, 90),
+		UI.Slider("Maximum Walk Speed", "max_walkspeed", 16, 150, 70),
 		UI.Slider("Tween Speed", "tween_speed", 1, 30, 12),
 		UI.Label("Speeds above 70 and 8 are not recommended"),
 		UI.Label("If your character is sliding change it"),

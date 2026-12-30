@@ -10214,7 +10214,7 @@ return ab.Tab("Settings", ac.SettingsIcon, {
 		ab.Switch("Coconuts", "speed_coconuts", true, { Indent = true }),
 		ab.Switch("Showers", "speed_showers", true, { Indent = true }),
 		ab.Slider("Minimum Walk Speed", "min_walkspeed", 16, 120, 50),
-		ab.Slider("Maximum Walk Speed", "max_walkspeed", 16, 150, 90),
+		ab.Slider("Maximum Walk Speed", "max_walkspeed", 16, 150, 70),
 		ab.Slider("Tween Speed", "tween_speed", 1, 30, 12),
 		ab.Label"Speeds above 70 and 8 are not recommended",
 		ab.Label"If your character is sliding change it",
@@ -47040,7 +47040,7 @@ const function t(
 
 if ad.movement_mode == "Tween" and not z then
 		return {
-			{ Position = v + Vector3.new(0, 3, 0), Label = "" },
+			{ Position = v + Vector3.new(0, 1.5, 0), Label = "" },
 		}
 	end
 
@@ -47085,7 +47085,7 @@ if d(z) then
 	end
 
 if ad.movement_mode == "Tween" then
-		return b.TweenTo(z, A, v + Vector3.new(0, 3, 0), 5, false)
+		return b.TweenTo(z, A, v + Vector3.new(0, 1.5, 0), 5, false)
 	end
 
 b.WaitUntilLanded(y, z)

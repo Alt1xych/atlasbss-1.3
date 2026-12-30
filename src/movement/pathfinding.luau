@@ -63,7 +63,7 @@ const function GetPath(
 	-- Если включен Tween, возвращаем прямой маршрут из 1 конечной точки без лестниц и обходов!
 	if StateConfig.movement_mode == "Tween" and not custom_connections then
 		return {
-			{ Position = destination + Vector3.new(0, 3, 0), Label = "" },
+			{ Position = destination + Vector3.new(0, 1.5, 0), Label = "" },
 		}
 	end
 
@@ -110,7 +110,7 @@ const function Pathfind(waypoint: Vector3, name: string?, waypoints: Path?): boo
 	end
 
 	if StateConfig.movement_mode == "Tween" then
-		return Walk.TweenTo(humanoid, root, waypoint + Vector3.new(0, 3, 0), 5, false)
+		return Walk.TweenTo(humanoid, root, waypoint + Vector3.new(0, 1.5, 0), 5, false)
 	end
 
 	Walk.WaitUntilLanded(character, humanoid)
