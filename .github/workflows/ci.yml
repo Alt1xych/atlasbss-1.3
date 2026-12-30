@@ -1,13 +1,14 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -21,8 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
+          ref: ${{ github.event_request.head.sha || github.sha }}
 
       - name: Install tools
         env:
@@ -31,16 +31,8 @@ jobs:
           mkdir -p /tmp/bin
           gh release download -R lune-org/lune -p '*linux-x86_64.zip' -D /tmp
           gh release download -R seaofvoices/darklua -p '*linux-x86_64.zip' -D /tmp
-          gh release download -R JohnnyMorganz/StyLua -p '*linux-x86_64.zip' -D /tmp
-          gh release download -R JohnnyMorganz/luau-lsp -p '*linux-x86_64.zip' -D /tmp
           unzip -o '/tmp/*.zip' -d /tmp/bin
           echo "/tmp/bin" >> "$GITHUB_PATH"
-
-      #todo - name: Check formatting
-      #  run: stylua --check src/
-
-      # todo - name: Check types
-      #  run: luau-lsp analyze src/
 
       - name: Build
         id: build
@@ -55,32 +47,14 @@ jobs:
           lune run .vscode/build.luau
           test -s dist/dev.luau && test -s dist/script.luau
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.build.outputs.artifact }}
-          path: |
-            dist/dev.luau
-            dist/script.luau
-          if-no-files-found: error
-
-  update-prerelease:
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.build.outputs.artifact }}
-          path: dist
-
-      - name: Update pre-release files
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: v1.3.0
+      - name: Update root script.lua
+        if: github.event_name != 'pull_request' && github.actor != 'github-actions[bot]'
         run: |
-          if [ "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true ]; then
-            gh release upload "$TAG" dist/script.luau dist/dev.luau --clobber
+          cp dist/script.luau script.lua
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add script.lua
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update script.lua"
+            git push
           fi
