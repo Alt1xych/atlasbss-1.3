@@ -2125,168 +2125,216 @@ return {
 end a.D=function()local c=a.cache.D if not c then c={c=b()}a.cache.D=c end return c.c end end do local function b()
 const c = a.f()
 const d = c.Context
+const e = a.h().State
 
-const e = a.a()
-const f = e.UserInputService
-const g = e.RunService.Heartbeat
-const h = e.RunService.PreRender
+const f = a.a()
+const g = f.UserInputService
+const h = f.RunService.Heartbeat
+const i = f.RunService.PreRender
 
-const function i(j, k)
-if k.Jump then
+const function j(k, l)
+if l.Jump then
 		return true
 	end
 
-const l = k:GetState()
-	return l == Enum.HumanoidStateType.Freefall
-		or l == Enum.HumanoidStateType.Landed
-		or j:FindFirstChild"Glider"~= nil
+const m = l:GetState()
+	return m == Enum.HumanoidStateType.Freefall
+		or m == Enum.HumanoidStateType.Landed
+		or k:FindFirstChild"Glider"~= nil
 end
 
-const function j(k, l)
-const m, n = l.X - k.X, l.Z - k.Z
-	return m * m + n * n
+const function k(l, m)
+const n, o = m.X - l.X, m.Z - l.Z
+	return n * n + o * o
 end
 
-const function k(l)
-return l.Health == 0 or d.Cancelled == true
+const function l(m)
+return m.Health == 0 or d.Cancelled == true
 end
 
-const function l()
-	const m= {}
-	for n, o in getconnections(f.JumpRequest) do
-		table.insert(m, o)
-		o:Disable()
+const function m()
+	const n= {}
+	for o, p in getconnections(g.JumpRequest) do
+		table.insert(n, p)
+		p:Disable()
 	end
 
 c.Humanoid.Jump = true
-	for n, o in m do o:Enable() end
+	for o, p in n do p:Enable() end
 end
 
-const function m(n, o)
-const p = os.clock() + 4
+const function n(o, p)
+const q = os.clock() + 4
 
-while not k(o) and os.clock() < p do
-		if not i(n, o) then
+while not l(p) and os.clock() < q do
+		if not j(o, p) then
 			return true
 		end
 
-g:Wait()
+h:Wait()
 	end
 
 return false
 end
 
-const function n(o, p, q, r)
-const s, t = q.X, q.Z
+const function o(p, q, r, s, t)
+const u = s * s
+	const v = Instance.new"BodyVelocity"
+v.Name = "AtlasTween"
+	v.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+	v.Velocity = Vector3.zero
+	v.Parent = q
 
-while not k(o) do
-		const u = p.Position
-		const v, w = s - u.X, t - u.Z
+local w = false
 
-if v * v + w * w < 16 or r <= 0 then
+while not l(p) and not (t and d.Cancelled2) do
+		const x = q.Position
+		const y = r - x
+		const z = y.X * y.X + y.Y * y.Y + y.Z * y.Z
+
+if z <= u then
+			w = true
+			break
+		end
+
+const A = e.tween_speed or 85
+		v.Velocity = y.Unit * A
+		h:Wait()
+	end
+
+v:Destroy()
+	q.AssemblyLinearVelocity = Vector3.zero
+	return w
+end
+
+const function p(q, r, s, t)
+const u, v = s.X, s.Z
+
+while not l(q) do
+		if e.custom_speed then
+			q.WalkSpeed = e.move_speed or 65
+		end
+
+const w = r.Position
+		const x, y = u - w.X, v - w.Z
+
+if x * x + y * y < 16 or t <= 0 then
 			return true
 		end
 
-o:Move(Vector3.new(v, 0, w).Unit, false)
-		r -= h:Wait()
+q:Move(Vector3.new(x, 0, y).Unit, false)
+		t -= i:Wait()
 	end
 
 return false
 end
 
-const o = 6
+const q = 6
 
-const function p(
-	q,
-	r,
+const function r(
 	s,
+	t,
+	u,
+	v,
+	w,
+	x,
+	y,
+	z
+)
+if e.tween_move then
+		return o(s, t, u, v, z)
+	end
+
+const A = v * v
+	const B = not y and not z
+	const C, D, E = u.X, u.Y, u.Z
+	local F, G, H = 0, 0, 0
+	local I = t.Position
+	local J = I
+
+while not l(s) and not (z and d.Cancelled2) do
+		if e.custom_speed then
+			s.WalkSpeed = e.move_speed or 65
+		end
+
+const K, L = C - J.X, E - J.Z
+		const M = if w then D - J.Y else 0
+		const N = K * K + L * L
+
+if N + M * M < A then
+			return true
+		end
+
+if x and y and y > J.Y + 2 then
+			if N > k(J, x) then
+				return true
+			end
+		end
+
+if (B and F >= 6) or (G > 0.1 and H >= q) or N == 0 then
+			break
+		end
+
+s:Move(Vector3.new(K, 0, L).Unit, false)
+		const O = i:Wait()
+		F += O
+
+J = t.Position
+		if F > 0.2 and (J - I).Magnitude < 0.1 then
+			G += O
+			H += 1
+
+if not B and G > 0.1 and H >= q then
+				break
+			end
+		else
+			I = J
+			G, H = 0, 0
+		end
+	end
+
+return false
+end
+
+const function s(
 	t,
 	u,
 	v,
 	w,
 	x
 )
-const y = t * t
-	const z = not w and not x
-	const A, B, C = s.X, s.Y, s.Z
-	local D, E, F = 0, 0, 0
-	local G = r.Position
-	local H = G
+if e.tween_move then
+		return o(t, u, v, 4, false)
+	end
 
-while not k(q) and not (x and d.Cancelled2) do
-		const I, J = A - H.X, C - H.Z
-		const K = if u then B - H.Y else 0
-		const L = I * I + J * J
+local y = r(t, u, v, 4, false, w, x)
+	local z = 0
 
-if L + K * K < y then
-			return true
-		end
-
-if v and w and w > H.Y + 2 then
-			if L > j(H, v) then
-				return true
-			end
-		end
-
-if (z and D >= 6) or (E > 0.1 and F >= o) or L == 0 then
+for A = 1, 12 do
+		const B = u.Position.Y
+		if y or z >= 3 or l(t) or v.Y < B + 3 then
 			break
 		end
 
-q:Move(Vector3.new(I, 0, J).Unit, false)
-		const M = h:Wait()
-		D += M
-
-H = r.Position
-		if D > 0.2 and (H - G).Magnitude < 0.1 then
-			E += M
-			F += 1
-
-if not z and E > 0.1 and F >= o then
-				break
-			end
-		else
-			G = H
-			E, F = 0, 0
-		end
+m()
+		y = r(t, u, v, 4, false, w, x)
+		z = if u.Position.Y > B + 1 then 0 else z + 1
 	end
 
-return false
-end
-
-const function q(
-	r,
-	s,
-	t,
-	u,
-	v
-)
-local w = p(r, s, t, 4, false, u, v)
-	local x = 0
-
-for y = 1, 12 do
-		const z = s.Position.Y
-		if w or x >= 3 or k(r) or t.Y < z + 3 then
-			break
-		end
-
-l()
-		w = p(r, s, t, 4, false, u, v)
-		x = if s.Position.Y > z + 1 then 0 else x + 1
-	end
-
-return w
+return y
 end
 
 return {
-	InAir = i,
-	HorizontalDistanceSquared = j,
-	Stopped = k,
-	Jump = l,
-	WaitUntilLanded = m,
+	InAir = j,
+	HorizontalDistanceSquared = k,
+	Stopped = l,
+	Jump = m,
+	WaitUntilLanded = n,
 
-MoveTowardFor = n,
-	WalkTo = p,
-	WalkRoute = q,
+TweenTo = o,
+	MoveTowardFor = p,
+	WalkTo = r,
+	WalkRoute = s,
 }
 end a.E=function()local c=a.cache.E if not c then c={c=b()}a.cache.E=c end return c.c end end do local function b()
 const c = a.f()
@@ -8961,6 +9009,7 @@ return ab.Tab("Home", "rbxassetid://10723415903", {
 		ab.Label("Honey Per Hour: 0?", "honey_per_hour"),
 		ab.Label("Honey Last Hour: 0?", "honey_last_hour"),
 		ab.Button("Reset stats", "reset_stats"),
+		ab.Button("Stop Everything", "stop_everything"),
 	}, { Enabled = true }),
 
 ab.Folder("Credits", {
@@ -8970,6 +9019,7 @@ ab.Folder("Credits", {
 		ab.Button("Copy Discord", "discord_copy"),
 	}, { Right = true, Enabled = true }),
 })
+
 end a.a_=function()local ab=a.cache.a_ if not ab then ab={c=aa()}a.cache.a_=ab end return ab.c end end do local function aa()const ab = a.aF()
 const ac = a.j()
 const ad = a.d()
@@ -10103,6 +10153,10 @@ return ab.Tab("Settings", ac.SettingsIcon, {
 		ab.Switch("Use Red Cannon", "cannon", false),
 		ab.Switch("Use Jump Shortcuts", "jump_shortcuts", false),
 		ab.Switch("Use Glider", "glider", false),
+		ab.Switch("Override Move Speed", "custom_speed", false),
+		ab.Slider("Move Speed", "move_speed", 16, 100, 65, { Indent = true, ShowIf = { Id = "custom_speed" } }),
+		ab.Switch("Tween Movement", "tween_move", false),
+		ab.Slider("Tween Speed", "tween_speed", 30, 150, 85, { Indent = true, ShowIf = { Id = "tween_move" } }),
 	}, { Enabled = true }),
 
 ab.Folder("Settings", {
@@ -51226,28 +51280,47 @@ const n = 129600
 local o = 0
 local p
 
-const function q(r)
-if r.Y > k or r.Y < l then
+const function q()
+	af.Set("autofarm", false)
+	af.Set("stickbug", false)
+	ae.Cancelled = true
+	ae.Cancelled2 = true
+
+for r, s in { "StickBugHover", "AtlasTween" } do
+		const t = ad.Root:FindFirstChild(s)
+		if t then
+			t:Destroy()
+		end
+	end
+
+ad.Root.AssemblyLinearVelocity = Vector3.zero
+	if ad.Notify then
+		ad.Notify("Stopped", "All active tasks and movement stopped.", { Type = "info" })
+	end
+end
+
+const function r(s)
+if s.Y > k or s.Y < l then
 		return false
 	end
-	if math.abs(r.X) > 1500 or math.abs(r.Z) > 1500 then
+	if math.abs(s.X) > 1500 or math.abs(s.Z) > 1500 then
 		return false
 	end
 	return true
 end
 
-const function r()
-const s = workspace:FindFirstChild"Monsters"
-if not s then
+const function s()
+const t = workspace:FindFirstChild"Monsters"
+if not t then
 		return nil, nil
 	end
 
-for t, u in s:GetChildren() do
-		if u:IsA"Model"and u.Name:find("Stick Bug", 1, true) then
-			const v = u:FindFirstChild"HumanoidRootPart"or u.PrimaryPart or u:FindFirstChildWhichIsA"BasePart"
-const w = u:FindFirstChildOfClass"Humanoid"
-if v and v:IsA"BasePart"and (not w or w.Health > 0) then
-				return u, v
+for u, v in t:GetChildren() do
+		if v:IsA"Model"and v.Name:find("Stick Bug", 1, true) then
+			const w = v:FindFirstChild"HumanoidRootPart"or v.PrimaryPart or v:FindFirstChildWhichIsA"BasePart"
+const x = v:FindFirstChildOfClass"Humanoid"
+if w and w:IsA"BasePart"and (not x or x.Health > 0) then
+				return v, w
 			end
 		end
 	end
@@ -51255,29 +51328,29 @@ if v and v:IsA"BasePart"and (not w or w.Health > 0) then
 return nil, nil
 end
 
-const function s(t)
-const u = workspace:FindFirstChild"FlowerZones"
-if not u then
+const function t(u)
+const v = workspace:FindFirstChild"FlowerZones"
+if not v then
 		return nil
 	end
 
-local v
-local w = 120
+local w
+local x = 120
 
-for x, y in u:GetChildren() do
-		if y:IsA"BasePart"then
-			const z = (Vector3.new(t.X, y.Position.Y, t.Z) - y.Position).Magnitude
-			if z < w then
-				w = z
-				v = y.Name
+for y, z in v:GetChildren() do
+		if z:IsA"BasePart"then
+			const A = (Vector3.new(u.X, z.Position.Y, u.Z) - z.Position).Magnitude
+			if A < x then
+				x = A
+				w = z.Name
 			end
 		end
 	end
 
-return v
+return w
 end
 
-const function t()
+const function u()
 if not ag.stickbug_summon and not ag.stickbug_tickets then
 		return false
 	end
@@ -51287,52 +51360,52 @@ if os.clock() < o then
 	end
 	o = os.clock() + 10
 
-if r() then
+if s() then
 		return false
 	end
 
-const u = workspace.NPCs:FindFirstChild"Stick Bug"
-if not u then
+const v = workspace.NPCs:FindFirstChild"Stick Bug"
+if not v then
 		return false
 	end
 
-const v = ah.Cache()
-	const w = workspace:GetServerTimeNow()
-	const x = v.MonsterTimes and v.MonsterTimes.StickBug or 0
-	const y = type(x) == "number" and (w - x) < n
+const w = ah.Cache()
+	const x = workspace:GetServerTimeNow()
+	const y = w.MonsterTimes and w.MonsterTimes.StickBug or 0
+	const z = type(y) == "number" and (x - y) < n
 
-if y and not ag.stickbug_tickets then
+if z and not ag.stickbug_tickets then
 		return false
 	end
 
-if y and ag.stickbug_tickets then
-		const z = v.Eggs and v.Eggs.Tickets or 0
-		if z < m then
+if z and ag.stickbug_tickets then
+		const A = w.Eggs and w.Eggs.Tickets or 0
+		if A < m then
 			return false
 		end
 	end
 
-const z, A = ah.Button("NPCs", true, f, u)
-	if not z then
+const A, B = ah.Button("NPCs", true, f, v)
+	if not A then
 		return false
 	end
 
-if A == "Red" and not ag.stickbug_tickets then
+if B == "Red" and not ag.stickbug_tickets then
 		return false
 	end
 
-const B = ad.Console
-	if B then
-		B.Status(true, "Summoning", "Stick Bug")
+const C = ad.Console
+	if C then
+		C.Status(true, "Summoning", "Stick Bug")
 	end
 
-ah.Button("NPCs", false, f, u)
+ah.Button("NPCs", false, f, v)
 
-const C = i(function()
+const D = i(function()
 		return not d.Visible
 	end, 3)
 
-if C and d.Visible then
+if D and d.Visible then
 		c()
 		task.wait(0.5)
 		if d.Visible then
@@ -51345,13 +51418,13 @@ if C and d.Visible then
 return false
 end
 
-const function u(v)
-	const w = s(v)
-	if w then
-		ai.Set(w)
+const function v(w)
+	const x = t(w)
+	if x then
+		ai.Set(x)
 	end
 
-const x= {
+const y= {
 		NoFarm = true,
 		LootOnly = true,
 		LootTreats = true,
@@ -51360,141 +51433,141 @@ const x= {
 		SkipConvert = true,
 		SkipSprinklers = true,
 		SkipStatus = true,
-		Origin = v,
+		Origin = w,
 		Range = 65,
 		IgnorePrio = true,
 	}
 
-const y = table.clone(ae)
-	const z = os.clock() + 2.5
+const z = table.clone(ae)
+	const A = os.clock() + 2.5
 
-while not ae.Cancelled and ad.Active and ag.autofarm and os.clock() < z do
-		aj(x)
+while not ae.Cancelled and ad.Active and ag.autofarm and os.clock() < A do
+		aj(y)
 		h:Wait()
 	end
 
 table.clear(ae)
-	for A, B in y do
-		ae[A] = B
+	for B, C in z do
+		ae[B] = C
 	end
 end
 
-const function v(w)
-const x = ad.Console
-	if x then
-		x.Status(true, "Fighting", "Stick Bug")
+const function w(x)
+const y = ad.Console
+	if y then
+		y.Status(true, "Fighting", "Stick Bug")
 	end
 
-local y = (ad.Root:FindFirstChild"StickBugHover")
-if not y then
-		const z = Instance.new"BodyVelocity"
-z.Name = "StickBugHover"
-		z.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-		z.Velocity = Vector3.zero
-		z.Parent = ad.Root
-		y = z
+local z = (ad.Root:FindFirstChild"StickBugHover")
+if not z then
+		const A = Instance.new"BodyVelocity"
+A.Name = "StickBugHover"
+		A.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+		A.Velocity = Vector3.zero
+		A.Parent = ad.Root
+		z = A
 	end
 
-local z = 0
+local A = 0
 
-while ad.Active and ag.autofarm and ag.stickbug and not w.Cancelled do
+while ad.Active and ag.autofarm and ag.stickbug and not x.Cancelled do
 		if ad.Humanoid.Health <= 0 then
 			break
 		end
 
-const A, B = r()
-		if not A or not B then
-
-if ag.stickbug_tokens and p then
-				if y then
-					y:Destroy()
-					y = nil
+const B, C = s()
+		if not B or not C then
+			if ag.stickbug_tokens and p then
+				if z then
+					z:Destroy()
+					z = nil
 				end
-				u(p)
+				v(p)
 			end
 			break
 		end
 
-const C = B.Position
+const D = C.Position
 
-if q(C) then
-			p = C
+if r(D) then
+			p = D
 
-const D = if ag.stingers then ag.stingers_wl["Stick Bug"] else nil
-			const E = if ag.starsaw then ag.starsaw_wl["Stick Bug"] else nil
-			if D or E then
-				ak(w, {
+const E = if ag.stingers then ag.stingers_wl["Stick Bug"] else nil
+			const F = if ag.starsaw then ag.starsaw_wl["Stick Bug"] else nil
+			if E or F then
+				ak(x, {
 					Skip = true,
-					Stingers = D,
-					StarSaw = E,
+					Stingers = E,
+					StarSaw = F,
 				})
 			end
 
-if ag.stickbug_tokens and (os.clock() - z > 8) then
-				z = os.clock()
-				if y then
-					y.Velocity = Vector3.zero
+if ag.stickbug_tokens and (os.clock() - A > 8) then
+				A = os.clock()
+				if z then
+					z.Velocity = Vector3.zero
 				end
-				u(C)
+				v(D)
 				continue
 			end
 
-const F = C + Vector3.new(0, j, 0)
-			const G = F - ad.Root.Position
-			const H = G.Magnitude
+const G = ag.tween_speed or 95
+			const H = D + Vector3.new(0, j, 0)
+			const I = H - ad.Root.Position
+			const J = I.Magnitude
 
-if H > 2 then
-				const I = math.clamp(H * 6, 35, 110)
-				if y then
-					y.Velocity = G.Unit * I
+if J > 2 then
+				const K = math.clamp(J * 6, 35, G)
+				if z then
+					z.Velocity = I.Unit * K
 				end
 			else
-				if y then
-					y.Velocity = Vector3.zero
+				if z then
+					z.Velocity = Vector3.zero
 				end
-				ad.Root.CFrame = CFrame.new(F)
+				ad.Root.CFrame = CFrame.new(H)
 			end
 		else
+			const E = if p then (p + Vector3.new(0, j, 0)) else ad.Root.Position
+			const F = E - ad.Root.Position
 
-const D = if p then (p + Vector3.new(0, j, 0)) else ad.Root.Position
-			const E = D - ad.Root.Position
-
-if y then
-				y.Velocity = if E.Magnitude > 2 then E.Unit * 40 else Vector3.zero
+if z then
+				z.Velocity = if F.Magnitude > 2 then F.Unit * 40 else Vector3.zero
 			end
 		end
 
 h:Wait()
 	end
 
-if y and y.Parent then
-		y:Destroy()
+if z and z.Parent then
+		z:Destroy()
 	end
 
 p = nil
 	return true
 end
 
-ac.Add("stickbug", function(w)
-	t()
+ac.Add("stickbug", function(x)
+	u()
 
-if ag.stickbug and r() then
-		return v(w)
+if ag.stickbug and s() then
+		return w(x)
 	end
 
 return true
 end, nil, { "Passive" })
 
-const function w()
-	const x = ag.stickbug or ag.stickbug_summon or ag.stickbug_tickets
+const function x()
+	const y = ag.stickbug or ag.stickbug_summon or ag.stickbug_tickets
 	o = 0
-	ac.Cancel("stickbug", x, ad.Task1, "Cancelled", true)
+	ac.Cancel("stickbug", y, ad.Task1, "Cancelled", true)
 end
 
-w()
-af.OnChange("stickbug", w)
-af.OnChange("stickbug_summon", w)
-af.OnChange("stickbug_tickets", w)
+x()
+af.OnChange("stickbug", x)
+af.OnChange("stickbug_summon", x)
+af.OnChange("stickbug_tickets", x)
+af.OnChange("stop_everything", q)
 
 return nil
 end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local function aa()a.b()

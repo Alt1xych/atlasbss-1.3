@@ -23,7 +23,6 @@ require("@s/tasks/main/37.quests")
 require("@s/tasks/main/38.winds")
 require("@s/tasks/main/39.set_field")
 
-
 -- farm
 require("@s/tasks/farm/1.convert")
 require("@s/tasks/farm/2.mask")
