@@ -1,11 +1,14 @@
+cat << 'EOF' > src/movement/walk.luau
 const State = require("@s/state")
 const Context = State.Context
 const StateConfig = require("@s/core/config").State
 
 const Services = require("@s/services")
 const UserInputService = Services.UserInputService
+const TweenService = Services.TweenService
 const Heartbeat = Services.RunService.Heartbeat
 const PreRender = Services.RunService.PreRender
+const Stepped = Services.RunService.Stepped
 
 const function InAir(character: Model, humanoid: Humanoid): boolean
 	if humanoid.Jump then
@@ -79,34 +82,65 @@ const function WaitUntilLanded(character: Model, humanoid: Humanoid): boolean
 end
 
 const function TweenTo(humanoid: Humanoid, root: BasePart, target: Vector3, radius: number, farm_path: boolean?): boolean
-	const limit = radius * radius
+	const character = State.Character
+	const dist = (target - root.Position).Magnitude
+
+	if dist <= radius then
+		return true
+	end
+
+	const raw_tween = StateConfig.tween_speed or 8
+	const speed = raw_tween * 12
+	const duration = math.max(dist / speed, 0.05)
+
 	const bv = Instance.new("BodyVelocity")
-	bv.Name = "AtlasTween"
+	bv.Name = "AtlasTweenHold"
 	bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
 	bv.Velocity = Vector3.zero
 	bv.Parent = root
 
-	local reached = false
-
-	while not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
-		const pos = root.Position
-		const diff = target - pos
-		const dist_sq = diff.X * diff.X + diff.Y * diff.Y + diff.Z * diff.Z
-
-		if dist_sq <= limit then
-			reached = true
-			break
+	const noclip_conn = Stepped:Connect(function()
+		for _, part in character:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.CanCollide = false
+			end
 		end
+	end)
 
-		const raw_tween = StateConfig.tween_speed or 12
-		const speed = raw_tween * 10
-		bv.Velocity = diff.Unit * speed
+	const tween = TweenService:Create(
+		root,
+		TweenInfo.new(duration, Enum.EasingStyle.Linear),
+		{ CFrame = CFrame.new(target) }
+	)
+
+	local done = false
+	const completed_conn = tween.Completed:Connect(function()
+		done = true
+	end)
+
+	tween:Play()
+
+	while not done and not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
+		root.AssemblyLinearVelocity = Vector3.zero
 		Heartbeat:Wait()
 	end
 
+	if not done then
+		tween:Cancel()
+	end
+
+	completed_conn:Disconnect()
+	noclip_conn:Disconnect()
 	bv:Destroy()
 	root.AssemblyLinearVelocity = Vector3.zero
-	return reached
+
+	for _, part in character:GetDescendants() do
+		if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+			part.CanCollide = true
+		end
+	end
+
+	return done
 end
 
 const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3, duration: number): boolean
@@ -141,7 +175,10 @@ const function WalkTo(
 	route_start_y: number?,
 	farm_path: boolean?
 ): boolean
-	if StateConfig.movement_mode == "Tween" then
+	const dist = (target - root.Position).Magnitude
+	const height_diff = math.abs(target.Y - root.Position.Y)
+
+	if StateConfig.movement_mode == "Tween" and not farm_path and (dist > 60 or height_diff > 10) then
 		return TweenTo(humanoid, root, target, radius, farm_path)
 	end
 
@@ -234,3 +271,263 @@ return {
 	WalkTo = WalkTo,
 	WalkRoute = WalkRoute,
 }
+EOF
+cat << 'EOF' > src/movement/init.luau
+const Types = require("@s/types")
+const Items = require("@s/listeners/state").Items
+
+const State = require("@s/state")
+const Context = State.Context
+const StateConfig = require("@s/core/config").State
+
+const Services = require("@s/services")
+const RunService = Services.RunService
+const Player = Services.LocalPlayer
+const WaitWhile = Services.WaitWhile
+
+const Remotes = require("@s/remotes")
+const Shops = require("@s/movement/shops")
+
+const Pathfind = require("@s/movement/pathfinding").Pathfind
+const Walk = require("@s/movement/walk")
+const Stopped = Walk.Stopped
+
+const MenuTask = require("@s/tasks/main/2.menus")
+const DoDialog = MenuTask.DoDialog
+const Dialog = MenuTask.Dialog
+
+const CAVE_RANGE = 500
+const JUMP_POS = Vector3.new(-2, 0, 8)
+
+const params = RaycastParams.new()
+params.IncludeInstances = { workspace.Cave }
+
+local GummyLeave: () -> boolean
+local MoveToGlueDispenser: (Vector3) -> boolean
+
+const function Move(waypoint: Vector3, name: string?, waypoints: { Types.Waypoint }?, skip_cave_exit: boolean?): boolean
+	if name == "Glue Dispenser" or name == "Gummy Mask" or name == "Gummyballer" then
+		return MoveToGlueDispenser(waypoint)
+	end
+
+	if not skip_cave_exit and (State.Root.Position - waypoint).Magnitude > 9 and not GummyLeave() then
+		return false
+	end
+
+	const root = State.Root
+	if (root.Position - waypoint).Magnitude > 9 then
+		if StateConfig.movement_mode == "Tween" then
+			return Walk.TweenTo(State.Humanoid, root, waypoint + Vector3.new(0, 3, 0), 6, false)
+		end
+
+		if not Pathfind(waypoint, name, waypoints) then
+			return false
+		end
+
+		WaitWhile(function()
+			return root.AssemblyLinearVelocity.Magnitude > 0.1
+		end, 2)
+
+		if (root.Position - waypoint).Magnitude > 9 then
+			return false
+		end
+	end
+	return true
+end
+
+MoveToGlueDispenser = function(waypoint: Vector3): boolean
+	const character = State.Character
+	const humanoid = State.Humanoid
+	const root = State.Root
+
+	if (root.Position - waypoint).Magnitude > CAVE_RANGE then
+		const claimer = workspace.Toys:FindFirstChild("Gummy Bee Claimer")
+		const platform = if claimer then claimer:FindFirstChild("Platform") else nil
+
+		if
+			not platform
+			or not platform:IsA("BasePart")
+			or not Move(platform.Position + JUMP_POS, "Gummy Bee Claimer", nil, true)
+		then
+			return false
+		end
+
+		const now = workspace:GetServerTimeNow()
+		const last = Remotes.Cache().PlayerActiveTimes.Gumdrops
+		local cooldown = if type(last) == "number" then math.clamp(2 - (now - last), 0, 2) else 0
+
+		while cooldown > 0 and not Stopped(humanoid) do
+			cooldown -= RunService.Heartbeat:Wait()
+		end
+
+		if not Walk.WaitUntilLanded(character, humanoid) then
+			return false
+		end
+
+		Walk.Jump()
+		const end_time = os.clock() + 4
+
+		while not Items.GummyBee and os.clock() < end_time and RunService.Heartbeat:Wait() do
+			if Stopped(humanoid) then
+				return false
+			end
+		end
+
+		Remotes.Event.PlayerActivesCommand({
+			Name = "Gumdrops",
+		})
+
+		if
+			not WaitWhile(function()
+				return not Stopped(humanoid) and (root.Position - waypoint).Magnitude > CAVE_RANGE
+			end, 4) or Stopped(humanoid)
+		then
+			return false
+		end
+
+		if not Walk.WaitUntilLanded(character, humanoid) then
+			return false
+		end
+	end
+
+	return Walk.WalkTo(humanoid, root, waypoint, 8, true)
+end
+
+GummyLeave = function(): boolean
+	if (State.Root.Position - Shops.GummyBearShop).Magnitude >= CAVE_RANGE then
+		return true
+	end
+
+	if table.find(Remotes.Cache().Accessories, "Gummy Mask") then
+		const npc = workspace.NPCs["Gummy Bear"]
+		if not Move(npc.Platform.Position, "Gummy Bear", nil, true) then
+			return false
+		end
+
+		-- stylua: ignore start
+		Remotes.Button("NPCs", nil, Player, npc)
+		const visible = WaitWhile(function() return not Dialog.Visible end, 4)
+		-- stylua: ignore end
+
+		if not visible then
+			return false
+		end
+
+		const root = State.Root
+		const ok = DoDialog()
+
+		if not ok then
+			return false
+		end
+
+		if
+			not WaitWhile(function()
+				return (root.Position - npc.Platform.Position).Magnitude < CAVE_RANGE
+			end, 4)
+		then
+			return false
+		end
+	else
+		State.Humanoid.Health = 0
+		Player.CharacterAdded:Wait()
+		task.wait(1)
+	end
+
+	return not Context.Cancelled
+end
+
+const CLOUD_BOOSTS = {
+	"Cloud Boost",
+	"Cloud Boost+",
+}
+
+const function FarmParticle<K, V>(
+	target: Vector3 | BasePart,
+	range: number,
+	bucket: ({ [K]: V? } | Types.TokenBucket)?,
+	id: K?,
+	remove: boolean?,
+	collect: boolean?,
+	moving: boolean?,
+	cloud: boolean?
+): boolean
+	const root = State.Root
+	const humanoid = State.Humanoid
+
+	const range_sq = range * range
+	const start = os.clock()
+
+	local last, walking = root.Position, nil
+	local stuck = 0
+
+	while true do
+		if Context.Cancelled or Context.Cancelled2 or bucket and id and not bucket[id] then
+			return false
+		end
+
+		const player_pos = root.Position
+		const pos = if moving then target.Position else target
+
+		const dx = pos.X - player_pos.X
+		const dz = pos.Z - player_pos.Z
+		const distance = dx * dx + dz * dz
+
+		if distance < range_sq then
+			if cloud then
+				const now = workspace:GetServerTimeNow()
+				for _, v in CLOUD_BOOSTS do
+					const started = Remotes.GetBuffInfo(v)
+					if started and now - started < 1 then
+						cloud = nil
+						break
+					end
+				end
+
+				if not (walking and distance > 9) then
+					walking = nil
+					RunService.Heartbeat:Wait()
+					continue
+				end
+			else
+				if collect and id then
+					Items.PreciseCollected[id] = true
+				elseif remove and bucket and id then
+					bucket[id] = nil
+				end
+
+				return true
+			end
+		end
+
+		walking = true
+		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
+		const dt = RunService.PreRender:Wait()
+
+		if os.clock() - start > 0.2 and (root.Position - last).Magnitude < 0.1 then
+			stuck += dt
+			if stuck > 0.1 then
+				return false
+			end
+		else
+			last = root.Position
+			stuck = 0
+		end
+	end
+end
+
+return {
+	Move = Move,
+	GummyLeave = GummyLeave,
+	FarmParticle = FarmParticle,
+}
+EOF
+mkdir -p ~/.local/bin && export PATH="$HOME/.local/bin:$PATH"
+if ! command -v lune >/dev/null 2>&1; then
+  gh release download -R lune-org/lune -p '*linux-x86_64.zip' -D /tmp
+  gh release download -R seaofvoices/darklua -p '*linux-x86_64.zip' -D /tmp
+  unzip -o '/tmp/*.zip' -d ~/.local/bin
+fi
+printf 'return "Atlas v1.3"' > src/build_title.luau
+lune run .vscode/build.luau
+cp dist/script.luau script.lua
+git add . && git commit -m "fix: smooth TweenService noclip flight between fields and fast field walk" && git push
