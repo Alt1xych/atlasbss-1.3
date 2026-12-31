@@ -2180,10 +2180,17 @@ end
 
 const function q(r)
 	l(r)
+	const s = c.Root
+	if s and not r.Jump then
+		const t = s.AssemblyLinearVelocity
+		if t.Y > 2 then
+			s.AssemblyLinearVelocity = Vector3.new(t.X, 0, t.Z)
+		end
+	end
 	if e.enable_walkspeed then
-		const s = p()
-		if math.abs(r.WalkSpeed - s) > 0.5 then
-			r.WalkSpeed = s
+		const t = p()
+		if math.abs(r.WalkSpeed - t) > 0.5 then
+			r.WalkSpeed = t
 		end
 	end
 end

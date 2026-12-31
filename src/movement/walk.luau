@@ -55,6 +55,13 @@ end
 
 const function apply_walkspeed(humanoid: Humanoid)
 	prevent_ragdoll(humanoid)
+	const root = State.Root
+	if root and not humanoid.Jump then
+		const vel = root.AssemblyLinearVelocity
+		if vel.Y > 2 then
+			root.AssemblyLinearVelocity = Vector3.new(vel.X, 0, vel.Z)
+		end
+	end
 	if StateConfig.enable_walkspeed then
 		const target_ws = get_target_walkspeed()
 		if math.abs(humanoid.WalkSpeed - target_ws) > 0.5 then
