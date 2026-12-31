@@ -37,7 +37,7 @@ const function Move(waypoint: Vector3, name: string?, waypoints: { Types.Waypoin
 	end
 
 	if StateConfig.movement_mode == "Tween" then
-		return Walk.TweenTo(State.Humanoid, root, waypoint + Vector3.new(0, 3, 0), 5, false)
+		return Walk.TweenTo(State.Humanoid, root, waypoint, 5, false)
 	end
 
 	if name == "Glue Dispenser" or name == "Gummy Mask" or name == "Gummyballer" then
