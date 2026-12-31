@@ -30,13 +30,48 @@ const STICKBUG_COOLDOWN = 129600
 local next_summon_check = 0
 local last_valid_pos: Vector3?
 
+const function click_gui_button(btn: GuiButton)
+	for _, conn in getconnections(btn.MouseButton1Click) do
+		conn:Fire()
+	end
+	for _, conn in getconnections(btn.Activated) do
+		conn:Fire()
+	end
+end
+
+const function find_dialog_option(keyword: string?, index_fallback: number?): GuiButton?
+	const buttons: { GuiButton } = {}
+	for _, desc in Dialog:GetDescendants() do
+		if desc:IsA("GuiButton") and desc.Visible then
+			table.insert(buttons, desc)
+			if keyword then
+				const txt_obj = desc:FindFirstChildWhichIsA("TextLabel") or desc
+				const text = if txt_obj:IsA("TextLabel") or txt_obj:IsA("TextButton") then txt_obj.Text else ""
+				if text:lower():find(keyword:lower(), 1, true) then
+					return desc
+				end
+			end
+		end
+	end
+
+	table.sort(buttons, function(a, b)
+		return a.AbsolutePosition.Y < b.AbsolutePosition.Y
+	end)
+
+	if index_fallback and buttons[index_fallback] then
+		return buttons[index_fallback]
+	end
+
+	return nil
+end
+
 const function handle_stop_everything(value: Types.ConfigValue?)
 	if value == true then
 		State.Active = false
 		Context.Cancelled = true
 		Context.Cancelled2 = true
 
-		for _, name in { "StickBugHover", "AtlasTween" } do
+		for _, name in { "StickBugHover", "AtlasTween", "AtlasTweenHold" } do
 			const bv = State.Root:FindFirstChild(name)
 			if bv then
 				bv:Destroy()
@@ -146,13 +181,14 @@ const function try_remote_summon(): boolean
 		return false
 	end
 
-	if color == "Red" and not StateConfig.stickbug_tickets then
+	const use_tickets = (color == "Red" or on_cooldown)
+	if use_tickets and not StateConfig.stickbug_tickets then
 		return false
 	end
 
 	const console = State.Console
 	if console then
-		console.Status(true, "Summoning", "Stick Bug")
+		console.Status(true, "Summoning", if use_tickets then "Stick Bug (Tickets)" else "Stick Bug")
 	end
 
 	Remotes.Button("NPCs", false, Player, npc)
@@ -162,12 +198,37 @@ const function try_remote_summon(): boolean
 	end, 3)
 
 	if visible and Dialog.Visible then
-		DoDialog()
-		task.wait(0.5)
-		if Dialog.Visible then
+		task.wait(0.35)
+
+		if use_tickets then
+			-- Шаг 1: Ищем и нажимаем вторую кнопку (50 Tickets)
+			const ticket_btn = find_dialog_option("50", 2)
+			if ticket_btn then
+				click_gui_button(ticket_btn)
+				task.wait(0.6)
+
+				-- Шаг 2: В окне подтверждения нажимаем Yes (первая кнопка)
+				if Dialog.Visible then
+					const yes_btn = find_dialog_option("yes", 1)
+					if yes_btn then
+						click_gui_button(yes_btn)
+					else
+						DoDialog()
+					end
+				end
+			else
+				DoDialog()
+			end
+		else
+			-- Бесплатный призыв: стандартное прокликивание первой опции
 			DoDialog()
+			task.wait(0.5)
+			if Dialog.Visible then
+				DoDialog()
+			end
 		end
-		next_summon_check = os.clock() + 30
+
+		next_summon_check = os.clock() + 25
 		return true
 	end
 
@@ -267,7 +328,7 @@ const function fight_stickbug(context: Types.Context): boolean
 				continue
 			end
 
-			const max_fly_speed = (StateConfig.tween_speed or 12) * 10
+			const max_fly_speed = (StateConfig.tween_speed or 8) * 10
 			const target_pos = mob_pos + Vector3.new(0, HOVER_HEIGHT, 0)
 			const diff = target_pos - State.Root.Position
 			const dist = diff.Magnitude

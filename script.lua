@@ -51368,15 +51368,50 @@ local o = 0
 local p
 
 const function q(r)
-	if r == true then
+	for s, t in getconnections(r.MouseButton1Click) do
+		t:Fire()
+	end
+	for s, t in getconnections(r.Activated) do
+		t:Fire()
+	end
+end
+
+const function r(s, t)
+const u= {}
+	for v, w in d:GetDescendants() do
+		if w:IsA"GuiButton"and w.Visible then
+			table.insert(u, w)
+			if s then
+				const x = w:FindFirstChildWhichIsA"TextLabel"or w
+				const y = if x:IsA"TextLabel"or x:IsA"TextButton"then x.Text else ""
+				if y:lower():find(s:lower(), 1, true) then
+					return w
+				end
+			end
+		end
+	end
+
+table.sort(u, function(v, w)
+		return v.AbsolutePosition.Y < w.AbsolutePosition.Y
+	end)
+
+if t and u[t] then
+		return u[t]
+	end
+
+return nil
+end
+
+const function s(t)
+	if t == true then
 		ad.Active = false
 		ae.Cancelled = true
 		ae.Cancelled2 = true
 
-for s, t in { "StickBugHover", "AtlasTween" } do
-			const u = ad.Root:FindFirstChild(t)
-			if u then
-				u:Destroy()
+for u, v in { "StickBugHover", "AtlasTween", "AtlasTweenHold" } do
+			const w = ad.Root:FindFirstChild(v)
+			if w then
+				w:Destroy()
 			end
 		end
 
@@ -51392,28 +51427,28 @@ ad.Root.AssemblyLinearVelocity = Vector3.zero
 	end
 end
 
-const function r(s)
-if s.Y > k or s.Y < l then
+const function t(u)
+if u.Y > k or u.Y < l then
 		return false
 	end
-	if math.abs(s.X) > 1500 or math.abs(s.Z) > 1500 then
+	if math.abs(u.X) > 1500 or math.abs(u.Z) > 1500 then
 		return false
 	end
 	return true
 end
 
-const function s()
-const t = workspace:FindFirstChild"Monsters"
-if not t then
+const function u()
+const v = workspace:FindFirstChild"Monsters"
+if not v then
 		return nil, nil
 	end
 
-for u, v in t:GetChildren() do
-		if v:IsA"Model"and v.Name:find("Stick Bug", 1, true) then
-			const w = v:FindFirstChild"HumanoidRootPart"or v.PrimaryPart or v:FindFirstChildWhichIsA"BasePart"
-const x = v:FindFirstChildOfClass"Humanoid"
-if w and w:IsA"BasePart"and (not x or x.Health > 0) then
-				return v, w
+for w, x in v:GetChildren() do
+		if x:IsA"Model"and x.Name:find("Stick Bug", 1, true) then
+			const y = x:FindFirstChild"HumanoidRootPart"or x.PrimaryPart or x:FindFirstChildWhichIsA"BasePart"
+const z = x:FindFirstChildOfClass"Humanoid"
+if y and y:IsA"BasePart"and (not z or z.Health > 0) then
+				return x, y
 			end
 		end
 	end
@@ -51421,29 +51456,29 @@ if w and w:IsA"BasePart"and (not x or x.Health > 0) then
 return nil, nil
 end
 
-const function t(u)
-const v = workspace:FindFirstChild"FlowerZones"
-if not v then
+const function v(w)
+const x = workspace:FindFirstChild"FlowerZones"
+if not x then
 		return nil
 	end
 
-local w
-local x = 120
+local y
+local z = 120
 
-for y, z in v:GetChildren() do
-		if z:IsA"BasePart"then
-			const A = (Vector3.new(u.X, z.Position.Y, u.Z) - z.Position).Magnitude
-			if A < x then
-				x = A
-				w = z.Name
+for A, B in x:GetChildren() do
+		if B:IsA"BasePart"then
+			const C = (Vector3.new(w.X, B.Position.Y, w.Z) - B.Position).Magnitude
+			if C < z then
+				z = C
+				y = B.Name
 			end
 		end
 	end
 
-return w
+return y
 end
 
-const function u()
+const function w()
 if ag.stop_everything or (not ag.stickbug_summon and not ag.stickbug_tickets) then
 		return false
 	end
@@ -51453,71 +51488,96 @@ if os.clock() < o then
 	end
 	o = os.clock() + 10
 
-if s() then
+if u() then
 		return false
 	end
 
-const v = workspace.NPCs:FindFirstChild"Stick Bug"
-if not v then
+const x = workspace.NPCs:FindFirstChild"Stick Bug"
+if not x then
 		return false
 	end
 
-const w = ah.Cache()
-	const x = workspace:GetServerTimeNow()
-	const y = w.MonsterTimes and w.MonsterTimes.StickBug or 0
-	const z = type(y) == "number" and (x - y) < n
+const y = ah.Cache()
+	const z = workspace:GetServerTimeNow()
+	const A = y.MonsterTimes and y.MonsterTimes.StickBug or 0
+	const B = type(A) == "number" and (z - A) < n
 
-if z and not ag.stickbug_tickets then
+if B and not ag.stickbug_tickets then
 		return false
 	end
 
-if z and ag.stickbug_tickets then
-		const A = w.Eggs and w.Eggs.Tickets or 0
-		if A < m then
+if B and ag.stickbug_tickets then
+		const C = y.Eggs and y.Eggs.Tickets or 0
+		if C < m then
 			return false
 		end
 	end
 
-const A, B = ah.Button("NPCs", true, f, v)
-	if not A then
+const C, D = ah.Button("NPCs", true, f, x)
+	if not C then
 		return false
 	end
 
-if B == "Red" and not ag.stickbug_tickets then
+const E = (D == "Red" or B)
+	if E and not ag.stickbug_tickets then
 		return false
 	end
 
-const C = ad.Console
-	if C then
-		C.Status(true, "Summoning", "Stick Bug")
+const F = ad.Console
+	if F then
+		F.Status(true, "Summoning", if E then "Stick Bug (Tickets)" else "Stick Bug")
 	end
 
-ah.Button("NPCs", false, f, v)
+ah.Button("NPCs", false, f, x)
 
-const D = i(function()
+const G = i(function()
 		return not d.Visible
 	end, 3)
 
-if D and d.Visible then
-		c()
-		task.wait(0.5)
-		if d.Visible then
-			c()
+if G and d.Visible then
+		task.wait(0.35)
+
+if E then
+
+const H = r("50", 2)
+			if H then
+				q(H)
+				task.wait(0.6)
+
+if d.Visible then
+					const I = r("yes", 1)
+					if I then
+						q(I)
+					else
+						c()
+					end
+				end
+			else
+				c()
+			end
+		else
+
+c()
+			task.wait(0.5)
+			if d.Visible then
+				c()
+			end
 		end
-		o = os.clock() + 30
+
+o = os.clock() + 25
 		return true
 	end
 
 return false
 end
 
-const function v(w)
-	const x = t(w)
-	if x then
-		ai.Set(x)
+const function x(y)
+	const z = v(y)
+	if z then
+		ai.Set(z)
 	end
 
-const y= {
+const A= {
 		NoFarm = true,
 		LootOnly = true,
 		LootTreats = true,
@@ -51526,145 +51586,145 @@ const y= {
 		SkipConvert = true,
 		SkipSprinklers = true,
 		SkipStatus = true,
-		Origin = w,
+		Origin = y,
 		Range = 65,
 		IgnorePrio = true,
 	}
 
-const z = table.clone(ae)
-	const A = os.clock() + 2.5
+const B = table.clone(ae)
+	const C = os.clock() + 2.5
 
-while not ae.Cancelled and not ag.stop_everything and ad.Active and ag.autofarm and os.clock() < A do
-		aj(y)
+while not ae.Cancelled and not ag.stop_everything and ad.Active and ag.autofarm and os.clock() < C do
+		aj(A)
 		h:Wait()
 	end
 
 table.clear(ae)
-	for B, C in z do
-		ae[B] = C
+	for D, E in B do
+		ae[D] = E
 	end
 end
 
-const function w(x)
-const y = ad.Console
-	if y then
-		y.Status(true, "Fighting", "Stick Bug")
+const function y(z)
+const A = ad.Console
+	if A then
+		A.Status(true, "Fighting", "Stick Bug")
 	end
 
-local z = (ad.Root:FindFirstChild"StickBugHover")
-if not z then
-		const A = Instance.new"BodyVelocity"
-A.Name = "StickBugHover"
-		A.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-		A.Velocity = Vector3.zero
-		A.Parent = ad.Root
-		z = A
+local B = (ad.Root:FindFirstChild"StickBugHover")
+if not B then
+		const C = Instance.new"BodyVelocity"
+C.Name = "StickBugHover"
+		C.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+		C.Velocity = Vector3.zero
+		C.Parent = ad.Root
+		B = C
 	end
 
-local A = 0
+local C = 0
 
-while ad.Active and not ag.stop_everything and ag.autofarm and ag.stickbug and not x.Cancelled do
+while ad.Active and not ag.stop_everything and ag.autofarm and ag.stickbug and not z.Cancelled do
 		if ad.Humanoid.Health <= 0 then
 			break
 		end
 
-const B, C = s()
-		if not B or not C then
+const D, E = u()
+		if not D or not E then
 			if ag.stickbug_tokens and p then
-				if z then
-					z:Destroy()
-					z = nil
+				if B then
+					B:Destroy()
+					B = nil
 				end
-				v(p)
+				x(p)
 			end
 			break
 		end
 
-const D = C.Position
+const F = E.Position
 
-if r(D) then
-			p = D
+if t(F) then
+			p = F
 
-const E = if ag.stingers then ag.stingers_wl["Stick Bug"] else nil
-			const F = if ag.starsaw then ag.starsaw_wl["Stick Bug"] else nil
-			if E or F then
-				ak(x, {
+const G = if ag.stingers then ag.stingers_wl["Stick Bug"] else nil
+			const H = if ag.starsaw then ag.starsaw_wl["Stick Bug"] else nil
+			if G or H then
+				ak(z, {
 					Skip = true,
-					Stingers = E,
-					StarSaw = F,
+					Stingers = G,
+					StarSaw = H,
 				})
 			end
 
-if ag.stickbug_tokens and (os.clock() - A > 8) then
-				A = os.clock()
-				if z then
-					z.Velocity = Vector3.zero
+if ag.stickbug_tokens and (os.clock() - C > 8) then
+				C = os.clock()
+				if B then
+					B.Velocity = Vector3.zero
 				end
-				v(D)
+				x(F)
 				continue
 			end
 
-const G = (ag.tween_speed or 12) * 10
-			const H = D + Vector3.new(0, j, 0)
-			const I = H - ad.Root.Position
-			const J = I.Magnitude
+const I = (ag.tween_speed or 8) * 10
+			const J = F + Vector3.new(0, j, 0)
+			const K = J - ad.Root.Position
+			const L = K.Magnitude
 
-if J > 2 then
-				const K = math.clamp(J * 6, 35, G)
-				if z then
-					z.Velocity = I.Unit * K
+if L > 2 then
+				const M = math.clamp(L * 6, 35, I)
+				if B then
+					B.Velocity = K.Unit * M
 				end
 			else
-				if z then
-					z.Velocity = Vector3.zero
+				if B then
+					B.Velocity = Vector3.zero
 				end
-				ad.Root.CFrame = CFrame.new(H)
+				ad.Root.CFrame = CFrame.new(J)
 			end
 		else
-			const E = if p then (p + Vector3.new(0, j, 0)) else ad.Root.Position
-			const F = E - ad.Root.Position
+			const G = if p then (p + Vector3.new(0, j, 0)) else ad.Root.Position
+			const H = G - ad.Root.Position
 
-if z then
-				z.Velocity = if F.Magnitude > 2 then F.Unit * 40 else Vector3.zero
+if B then
+				B.Velocity = if H.Magnitude > 2 then H.Unit * 40 else Vector3.zero
 			end
 		end
 
 h:Wait()
 	end
 
-if z and z.Parent then
-		z:Destroy()
+if B and B.Parent then
+		B:Destroy()
 	end
 
 p = nil
 	return true
 end
 
-ac.Add("stickbug", function(x)
+ac.Add("stickbug", function(z)
 	if ag.stop_everything then
 		return true
 	end
 
-u()
+w()
 
-if ag.stickbug and s() then
-		return w(x)
+if ag.stickbug and u() then
+		return y(z)
 	end
 
 return true
 end, nil, { "Passive" })
 
-const function x()
-	const y = ag.stickbug or ag.stickbug_summon or ag.stickbug_tickets
+const function z()
+	const A = ag.stickbug or ag.stickbug_summon or ag.stickbug_tickets
 	o = 0
-	ac.Cancel("stickbug", y, ad.Task1, "Cancelled", true)
+	ac.Cancel("stickbug", A, ad.Task1, "Cancelled", true)
 end
 
-x()
-af.OnChange("stickbug", x)
-af.OnChange("stickbug_summon", x)
-af.OnChange("stickbug_tickets", x)
-af.OnChange("stop_everything", q)
+z()
+af.OnChange("stickbug", z)
+af.OnChange("stickbug_summon", z)
+af.OnChange("stickbug_tickets", z)
+af.OnChange("stop_everything", s)
 
 return nil
 end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local function aa()a.b()
