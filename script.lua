@@ -2181,7 +2181,10 @@ end
 const function q(r)
 	l(r)
 	if e.enable_walkspeed then
-		r.WalkSpeed = p()
+		const s = p()
+		if math.abs(r.WalkSpeed - s) > 0.5 then
+			r.WalkSpeed = s
+		end
 	end
 end
 

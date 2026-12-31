@@ -56,7 +56,10 @@ end
 const function apply_walkspeed(humanoid: Humanoid)
 	prevent_ragdoll(humanoid)
 	if StateConfig.enable_walkspeed then
-		humanoid.WalkSpeed = get_target_walkspeed()
+		const target_ws = get_target_walkspeed()
+		if math.abs(humanoid.WalkSpeed - target_ws) > 0.5 then
+			humanoid.WalkSpeed = target_ws
+		end
 	end
 end
 
