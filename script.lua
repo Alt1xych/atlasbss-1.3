@@ -2178,17 +2178,13 @@ if d.Priority and d.Priority >= 10 then
 return math.clamp(r, q, r)
 end
 
-const function q(r, s, t, u)
+const function q(r)
 	l(r)
-	if not e.enable_walkspeed then
-		return
-	end
-
-const v = p()
-	const w = r.WalkSpeed
-	if v > w and t.Magnitude > 0.01 then
-		const x = v - w
-		s.CFrame = s.CFrame + (t.Unit * x * u)
+	if e.enable_walkspeed then
+		const s = p()
+		if math.abs(r.WalkSpeed - s) > 0.5 then
+			r.WalkSpeed = s
+		end
 	end
 end
 
@@ -2230,67 +2226,68 @@ l(u)
 	const C = B * 9
 	const D = math.max(A / C, 0.05)
 
-const E = k:Connect(function()
-		v.AssemblyLinearVelocity = Vector3.zero
-		v.AssemblyAngularVelocity = Vector3.zero
-		for E, F in z:GetDescendants() do
-			if F:IsA"BasePart"then
-				F.CanCollide = false
+const E = v.Anchored
+	v.Anchored = true
+
+const F = k:Connect(function()
+		for F, G in z:GetDescendants() do
+			if G:IsA"BasePart"then
+				G.CanCollide = false
 			end
 		end
 	end)
 
-const F = h:Create(
+const G = h:Create(
 		v,
 		TweenInfo.new(D, Enum.EasingStyle.Linear),
 		{ CFrame = CFrame.new(w) }
 	)
 
-local G = false
-	const H = F.Completed:Connect(function()
-		G = true
+local H = false
+	const I = G.Completed:Connect(function()
+		H = true
 	end)
 
-F:Play()
+G:Play()
 
-while not G and not o(u) and not (y and d.Cancelled2) do
+while not H and not o(u) and not (y and d.Cancelled2) do
 		i:Wait()
 	end
 
-if not G then
-		F:Cancel()
+if not H then
+		G:Cancel()
 	end
 
-H:Disconnect()
-	E:Disconnect()
+I:Disconnect()
+	F:Disconnect()
+	v.Anchored = E
 	v.AssemblyLinearVelocity = Vector3.zero
 	v.AssemblyAngularVelocity = Vector3.zero
 
-for I, J in z:GetDescendants() do
-		if J:IsA"BasePart"and J.Name ~= "HumanoidRootPart" then
-			J.CanCollide = true
+for J, K in z:GetDescendants() do
+		if K:IsA"BasePart"and K.Name ~= "HumanoidRootPart" then
+			K.CanCollide = true
 		end
 	end
 
-return G
+return H
 end
 
 const function u(v, w, x, y)
 const z, A = x.X, x.Z
 
 while not o(v) do
-		const B = w.Position
+		q(v)
+
+const B = w.Position
 		const C, D = z - B.X, A - B.Z
 
 if C * C + D * D < 16 or y <= 0 then
 			return true
 		end
 
-const E = Vector3.new(C, 0, D).Unit
-		v:Move(E, false)
-		const F = j:Wait()
-		q(v, w, E, F)
-		y -= F
+v:Move(Vector3.new(C, 0, D).Unit, false)
+		y -= j:Wait()
 	end
 
 return false
@@ -2320,7 +2317,9 @@ const F = A * A
 	local O = N
 
 while not o(x) and not (E and d.Cancelled2) do
-		const P, Q = H - O.X, J - O.Z
+		q(x)
+
+const P, Q = H - O.X, J - O.Z
 		const R = if B then I - O.Y else 0
 		const S = P * P + Q * Q
 
@@ -2338,15 +2337,13 @@ if (G and K >= 6) or (L > 0.1 and M >= v) or S == 0 then
 			break
 		end
 
-const T = Vector3.new(P, 0, Q).Unit
-		x:Move(T, false)
-		const U = j:Wait()
-		q(x, y, T, U)
-		K += U
+x:Move(Vector3.new(P, 0, Q).Unit, false)
+		const T = j:Wait()
+		K += T
 
 O = y.Position
 		if K > 0.2 and (O - N).Magnitude < 0.1 then
-			L += U
+			L += T
 			M += 1
 
 if not G and L > 0.1 and M >= v then
