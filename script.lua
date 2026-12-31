@@ -2183,8 +2183,8 @@ const function q(r)
 	const s = c.Root
 	if s and not r.Jump then
 		const t = s.AssemblyLinearVelocity
-		if t.Y > 2 then
-			s.AssemblyLinearVelocity = Vector3.new(t.X, 0, t.Z)
+		if t.Y > 0.25 then
+			s.AssemblyLinearVelocity = Vector3.new(t.X, -2, t.Z)
 		end
 	end
 	if e.enable_walkspeed then

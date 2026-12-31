@@ -58,8 +58,8 @@ const function apply_walkspeed(humanoid: Humanoid)
 	const root = State.Root
 	if root and not humanoid.Jump then
 		const vel = root.AssemblyLinearVelocity
-		if vel.Y > 2 then
-			root.AssemblyLinearVelocity = Vector3.new(vel.X, 0, vel.Z)
+		if vel.Y > 0.25 then
+			root.AssemblyLinearVelocity = Vector3.new(vel.X, -2, vel.Z)
 		end
 	end
 	if StateConfig.enable_walkspeed then
