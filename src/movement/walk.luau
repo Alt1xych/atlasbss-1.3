@@ -53,20 +53,17 @@ const function get_target_walkspeed(): number
 	return math.clamp(max_ws, min_ws, max_ws)
 end
 
-const function apply_walkspeed(humanoid: Humanoid)
+const function apply_cframe_step(humanoid: Humanoid, root: BasePart, move_dir: Vector3, dt: number)
 	prevent_ragdoll(humanoid)
-	const root = State.Root
-	if root and not humanoid.Jump then
-		const vel = root.AssemblyLinearVelocity
-		if vel.Y > 0.25 then
-			root.AssemblyLinearVelocity = Vector3.new(vel.X, -2, vel.Z)
-		end
+	if not StateConfig.enable_walkspeed then
+		return
 	end
-	if StateConfig.enable_walkspeed then
-		const target_ws = get_target_walkspeed()
-		if math.abs(humanoid.WalkSpeed - target_ws) > 0.5 then
-			humanoid.WalkSpeed = target_ws
-		end
+
+	const target_ws = get_target_walkspeed()
+	const base_ws = humanoid.WalkSpeed
+	if target_ws > base_ws and move_dir.Magnitude > 0.01 then
+		const extra = target_ws - base_ws
+		root.CFrame = root.CFrame + (move_dir.Unit * extra * dt)
 	end
 end
 
@@ -158,8 +155,6 @@ const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3
 	const x, z = target.X, target.Z
 
 	while not Stopped(humanoid) do
-		apply_walkspeed(humanoid)
-
 		const pos = root.Position
 		const dx, dz = x - pos.X, z - pos.Z
 
@@ -167,8 +162,11 @@ const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3
 			return true
 		end
 
-		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
-		duration -= PreRender:Wait()
+		const dir = Vector3.new(dx, 0, dz).Unit
+		humanoid:Move(dir, false)
+		const dt = PreRender:Wait()
+		apply_cframe_step(humanoid, root, dir, dt)
+		duration -= dt
 	end
 
 	return false
@@ -198,8 +196,6 @@ const function WalkTo(
 	local pos = last
 
 	while not Stopped(humanoid) and not (farm_path and Context.Cancelled2) do
-		apply_walkspeed(humanoid)
-
 		const dx, dz = x - pos.X, z - pos.Z
 		const dy = if spatial then y - pos.Y else 0
 		const horizontal = dx * dx + dz * dz
@@ -218,8 +214,10 @@ const function WalkTo(
 			break
 		end
 
-		humanoid:Move(Vector3.new(dx, 0, dz).Unit, false)
+		const dir = Vector3.new(dx, 0, dz).Unit
+		humanoid:Move(dir, false)
 		const dt = PreRender:Wait()
+		apply_cframe_step(humanoid, root, dir, dt)
 		elapsed += dt
 
 		pos = root.Position

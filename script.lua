@@ -2178,20 +2178,17 @@ if d.Priority and d.Priority >= 10 then
 return math.clamp(r, q, r)
 end
 
-const function q(r)
+const function q(r, s, t, u)
 	l(r)
-	const s = c.Root
-	if s and not r.Jump then
-		const t = s.AssemblyLinearVelocity
-		if t.Y > 0.25 then
-			s.AssemblyLinearVelocity = Vector3.new(t.X, -2, t.Z)
-		end
+	if not e.enable_walkspeed then
+		return
 	end
-	if e.enable_walkspeed then
-		const t = p()
-		if math.abs(r.WalkSpeed - t) > 0.5 then
-			r.WalkSpeed = t
-		end
+
+const v = p()
+	const w = r.WalkSpeed
+	if v > w and t.Magnitude > 0.01 then
+		const x = v - w
+		s.CFrame = s.CFrame + (t.Unit * x * u)
 	end
 end
 
@@ -2282,17 +2279,18 @@ const function u(v, w, x, y)
 const z, A = x.X, x.Z
 
 while not o(v) do
-		q(v)
-
-const B = w.Position
+		const B = w.Position
 		const C, D = z - B.X, A - B.Z
 
 if C * C + D * D < 16 or y <= 0 then
 			return true
 		end
 
-v:Move(Vector3.new(C, 0, D).Unit, false)
-		y -= j:Wait()
+const E = Vector3.new(C, 0, D).Unit
+		v:Move(E, false)
+		const F = j:Wait()
+		q(v, w, E, F)
+		y -= F
 	end
 
 return false
@@ -2322,9 +2320,7 @@ const F = A * A
 	local O = N
 
 while not o(x) and not (E and d.Cancelled2) do
-		q(x)
-
-const P, Q = H - O.X, J - O.Z
+		const P, Q = H - O.X, J - O.Z
 		const R = if B then I - O.Y else 0
 		const S = P * P + Q * Q
 
@@ -2342,13 +2338,15 @@ if (G and K >= 6) or (L > 0.1 and M >= v) or S == 0 then
 			break
 		end
 
-x:Move(Vector3.new(P, 0, Q).Unit, false)
-		const T = j:Wait()
-		K += T
+const T = Vector3.new(P, 0, Q).Unit
+		x:Move(T, false)
+		const U = j:Wait()
+		q(x, y, T, U)
+		K += U
 
 O = y.Position
 		if K > 0.2 and (O - N).Magnitude < 0.1 then
-			L += T
+			L += U
 			M += 1
 
 if not G and L > 0.1 and M >= v then
