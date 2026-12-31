@@ -9,6 +9,8 @@ const Heartbeat = Services.RunService.Heartbeat
 const PreRender = Services.RunService.PreRender
 const Stepped = Services.RunService.Stepped
 
+const MAX_SAFE_WALKSPEED = 62
+
 const function prevent_ragdoll(humanoid: Humanoid)
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
 	humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
@@ -35,8 +37,8 @@ const function Stopped(humanoid: Humanoid): boolean
 end
 
 const function get_target_walkspeed(): number
-	const min_ws = StateConfig.min_walkspeed or 50
-	const max_ws = StateConfig.max_walkspeed or 70
+	const min_ws = math.min(StateConfig.min_walkspeed or 50, MAX_SAFE_WALKSPEED)
+	const max_ws = math.min(StateConfig.max_walkspeed or MAX_SAFE_WALKSPEED, MAX_SAFE_WALKSPEED)
 
 	if not StateConfig.smart_walkspeed then
 		return min_ws
@@ -136,6 +138,7 @@ const function TweenTo(humanoid: Humanoid, root: BasePart, target: Vector3, radi
 
 	conn:Disconnect()
 	noclip_conn:Disconnect()
+	root.CFrame = CFrame.new(root.Position + Vector3.new(0, 1.5, 0))
 	root.Anchored = was_anchored
 	root.AssemblyLinearVelocity = Vector3.zero
 	root.AssemblyAngularVelocity = Vector3.zero
